@@ -652,6 +652,8 @@ body.ix-open,body.cs-open{overflow:hidden}
 .lib-g h3 em{font-style:normal;font-size:11.5px;font-weight:600;letter-spacing:0;min-width:24px;height:22px;padding:0 8px;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;color:#fff;background:var(--p-navy)}
 .lib-g{padding:18px 18px 8px;border-radius:20px;background:var(--p-glass);border:1px solid var(--p-glass-b);box-shadow:var(--p-glass-s)}
 .lib-res{align-items:start}
+.lib-sec{margin:40px 0 16px;font-size:clamp(22px,2.4vw,28px);letter-spacing:-.025em}#libproj .lib-sec{margin-top:8px}.cw-more{margin:8px 0 0;color:var(--p-muted)}
+.edu{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:20px 32px;align-items:center;padding:24px 28px;margin:6px 0 8px}.edu .lib-sec{margin:0 0 6px}.edu p{margin:0 0 4px;color:var(--p-muted)}.edu p b{color:var(--p-ink)}.edu ul{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:15px}.edu ul b{font-size:22px;font-family:var(--display);color:var(--p-navy);margin-right:4px}@media (max-width:860px){.edu{grid-template-columns:1fr}}
 
 /* ===== ARGUS phone walkthrough (pinned while scrolling) ===== */
 .ag{position:relative;height:calc(100vh + var(--n) * 75vh);background:var(--p-bg)}
@@ -1364,12 +1366,18 @@ html.intro-on,html.intro-on body{overflow:hidden}
       '<ol class="lg-ev" id="lgev">' + ev + '</ol></div>' +
       '<div class="lg-low"><div class="glass lg-card" id="lgcard" aria-live="polite"></div><p class="lg-par" id="lgpar"></p></div></div></section>';
   }
+  // library: projects first (in Simon's order), courses at the bottom
+  var PGROUPS = [['ARGUS Project', ['argus', 'cv', 'pd4', 'pd3', 'ros', 'linux', 'solidworks', 'flow', 'stress']], ['VEX Robotics', ['vex', 'vexhs', 'vexu', 'vexgal']], ['VFS Battery Bay', ['vfs']], ['Believer Project', ['believer', 'g_mq', 'g_wire', 'g_asm', 'g_alt', 'g_res']], ['NTRIP Setup', ['ntrip']]];
   function courseworkHtml() {
     var cw = STORY.courses.map(function (c) {
       return '<div class="glass cw"><div><h3>' + esc(c.t) + '</h3><p>' + esc(c.d) + '</p><a class="more" href="#' + c.id + '">Open course &#8250;</a></div><ul class="cw-l">' + c.labs.map(function (id) { return '<li><a href="#' + id + '">' + esc(pgTitle(id).replace(/^Lab (\d+)\s*[·\-:]?\s*/i, 'Lab $1 · ')) + '</a></li>'; }).join('') + '</ul></div>';
     }).join('');
-    return '<section class="sec" id="s-coursework"><div class="in"><p class="kick">Coursework</p><h2>Labs, reports and the technical library</h2>' + cw +
-      '<div class="lib-bar"><input id="lq" type="search" placeholder="Search labs, reports, tools…" aria-label="Search the library"><div class="lib-f" id="lf"><button type="button" class="on" data-d="-1">All</button>' + STORY.disc.map(function (d, k) { return '<button type="button" data-d="' + k + '">' + esc(d[0]) + '</button>'; }).join('') + '</div></div><div id="lres" class="lib-res"></div></div></section>';
+    return '<section class="sec" id="s-coursework"><div class="in"><p class="kick">Library</p><h2>Projects, reports and coursework</h2><p class="sub">Education first, then projects and courses. Search or filter to find any report.</p>' +
+      '<div class="glass edu"><div><h3 class="lib-sec">Education</h3><p><b>Purdue University</b>, expected May 2029</p><p>B.S. Unmanned Aerial Systems + B.S. Robotics Engineering Technology (Autonomy and UXVs)</p></div><ul><li><b>4.00</b> GPA</li><li>Dean’s List and Semester Honors</li><li>FAA Part 107 · Part 61 Private Pilot</li></ul><a class="pill" href="#education">Education and skills &#8250;</a></div>' +
+      '<div class="lib-bar"><input id="lq" type="search" placeholder="Search labs, reports, tools…" aria-label="Search the library"><div class="lib-f" id="lf"><button type="button" class="on" data-d="all">All</button><button type="button" data-d="proj">Projects</button><button type="button" data-d="course">Coursework</button></div></div>' +
+      '<div id="lres" class="lib-res" hidden></div>' +
+      '<div id="libproj"><h3 class="lib-sec">Projects</h3><div id="libgroups" class="lib-res"></div></div>' +
+      '<div id="cwblock"><h3 class="lib-sec">Coursework</h3>' + cw + '</div></div></section>';
   }
   function skillsHtml() {
     return '<section class="sec alt" id="s-skills"><div class="in"><p class="kick">Skills</p><h2>Skills, tied to the work that used them</h2><p class="sub">Select a skill to see which project used it.</p>' +
@@ -1415,19 +1423,23 @@ html.intro-on,html.intro-on body{overflow:hidden}
 
   // ---------- library ----------
   function libRender() {
-    var q = ($('#lq').value || '').trim().toLowerCase(), act = $('#lf .on'), d = act ? +act.getAttribute('data-d') : -1, out = '';
+    var q = ($('#lq').value || '').trim().toLowerCase(), act = $('#lf .on'), f = act ? act.getAttribute('data-d') : 'all', out = '';
+    var projIds = [].concat.apply([], PGROUPS.map(function (g) { return g[1]; }));
     var item = function (p, snip) { return '<li><a href="#' + esc(p.id) + '"><b>' + esc(p.title) + '</b><small>' + esc(snip || pathTo(p).map(function (x) { return x.nav || x.title; }).join(' › ')) + '</small></a></li>'; };
+    var projBox = $('#libproj'), cwBox = $('#cwblock'), res = $('#lres');
     if (q) {
-      var ids = d >= 0 ? STORY.disc[d][1] : null, n = 0;
+      var n = 0;
       state.pages.forEach(function (p) {
-        if (p.id === 'home' || n >= 40 || (ids && ids.indexOf(p.id) < 0)) return;
+        if (p.id === 'home' || n >= 40) return;
+        var isProj = projIds.indexOf(p.id) >= 0; if ((f === 'proj' && !isProj) || (f === 'course' && isProj)) return;
         var t = textOf(p.html); if ((p.title + ' ' + t).toLowerCase().indexOf(q) < 0) return; n++;
         var at = t.toLowerCase().indexOf(q); out += item(p, at >= 0 ? '…' + t.slice(Math.max(0, at - 40), at + 90) + '…' : '');
       });
-      $('#lres').innerHTML = out ? '<ul class="lib-l">' + out + '</ul>' : '<p class="muted">No matches.</p>'; return;
+      res.hidden = false; res.innerHTML = out ? '<ul class="lib-l">' + out + '</ul>' : '<p class="muted">No matches.</p>';
+      projBox.hidden = true; cwBox.hidden = true; return;
     }
-    STORY.disc.forEach(function (g, k) { if (d >= 0 && d !== k) return; out += '<div class="lib-g"><h3><span>' + esc(g[0]) + '</span><em>' + g[1].filter(function (id) { return byId(id); }).length + '</em></h3><ul class="lib-l">' + g[1].map(function (id) { var p = byId(id); return p ? item(p) : ''; }).join('') + '</ul></div>'; });
-    $('#lres').innerHTML = out;
+    res.hidden = true; projBox.hidden = f === 'course'; cwBox.hidden = f === 'proj';
+    $('#libgroups').innerHTML = PGROUPS.map(function (g) { return '<div class="lib-g"><h3><span>' + esc(g[0]) + '</span><em>' + g[1].filter(function (id) { return byId(id); }).length + '</em></h3><ul class="lib-l">' + g[1].map(function (id) { var p = byId(id); return p ? item(p) : ''; }).join('') + '</ul></div>'; }).join('');
   }
 
   // ---------- routing and init ----------
@@ -1880,7 +1892,7 @@ html.intro-on,html.intro-on body{overflow:hidden}
     ['intereface', 'interface'], ['lapop', 'laptop'], ['lauch', 'launch'], ['maleable', 'malleable'], ['measuing', 'measuring'], ['modom', 'modem'], ['obstaclesand', 'obstacles and'], ['oon', 'on'],
     ['peeople', 'people'], ['permenant', 'permanent'], ['phyrical', 'physical'], ['preflgith', 'preflight'], ['preperations', 'preparations'], ['reccomended', 'recommended'], ['respobsible', 'responsible'],
     ['resposnible', 'responsible'], ['reveived', 'received'], ['safte', 'safe'], ['teh', 'the'], ['telemtry', 'telemetry'], ['tracability', 'traceability'], ['unamnned', 'unmanned'], ['utlized', 'utilized'],
-    ['volatge', 'voltage'], ['wierd', 'weird'], ['ont he', 'on the'], ['screenw ill', 'screen will'], ['FRD900', 'RFD900'], ['Solidwork(?!s)', 'SolidWorks'], ['Ardupilot', 'ArduPilot']];
+    ['volatge', 'voltage'], ['wierd', 'weird'], ['ont he', 'on the'], ['screenw ill', 'screen will'], ['FRD900', 'RFD900'], ['Solidwork(?!s)', 'SolidWorks'], ['High StakesBack', 'High Stakes'], ['Ardupilot', 'ArduPilot']];
   var TYPO_RE = TYPOS.map(function (t) { return [new RegExp('\\b' + t[0] + '\\b', /^[a-z]/.test(t[0]) ? 'gi' : 'g'), t[1]]; });
   function fixText(s) {
     TYPO_RE.forEach(function (r) { s = s.replace(r[0], function (m) { return /^[A-Z]/.test(m) && /^[a-z]/.test(r[1]) ? r[1].charAt(0).toUpperCase() + r[1].slice(1) : r[1]; }); });
