@@ -189,6 +189,46 @@ body.editing .adminpane{display:block}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 .backbtn{position:fixed;left:max(16px,env(safe-area-inset-left,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:90;font:500 14px/1 var(--body);padding:12px 18px;border-radius:999px;border:1px solid rgba(255,255,255,.9);background:linear-gradient(150deg,rgba(255,255,255,.88),rgba(255,255,255,.6));backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);color:#0f1217;box-shadow:0 14px 30px -16px rgba(15,30,60,.45);cursor:pointer;max-width:calc(100vw - 32px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.backbtn:hover{transform:translateY(-1px)}.backbtn:focus-visible{outline:2px solid #4c8dff;outline-offset:2px}:root[data-theme="dark"] .backbtn{background:linear-gradient(150deg,rgba(40,46,56,.9),rgba(25,29,36,.75));color:#eef1f5;border-color:rgba(255,255,255,.14)}body.cs-open .backbtn{z-index:95}
 
+/* ===== readability pass (reports) ===== */
+#content{max-width:860px}
+#content p,#content li{line-height:1.7}
+#content h2{margin-top:2.6em}#content h3{margin-top:2em}#content h4{margin-top:1.6em}
+#content ul,#content ol{padding-left:1.4em}#content li+li{margin-top:.35em}
+#content .cols{gap:clamp(20px,3.5vw,44px);align-items:start;margin:1.6em 0}
+#content .col>*:first-child{margin-top:0}
+#content figure.img img{max-height:640px;width:auto;margin-inline:auto;object-fit:contain;border-radius:12px}
+#content figcaption{font-size:13px;line-height:1.45;margin-top:8px}
+.tblwrap{overflow-x:auto;margin:1.2em 0;border:1px solid var(--line);border-radius:14px}
+.tblwrap table{margin:0;min-width:520px}
+.tblwrap th,.tblwrap td{padding:10px 14px;vertical-align:top}
+/* wide tables shown as one card per row */
+.rcards{display:grid;gap:14px;margin:1.4em 0}
+.rcard{border:1px solid var(--line);border-radius:16px;padding:18px 20px;background:var(--surface)}
+.rcard h4{margin:0 0 10px!important;font-size:17px}
+.rcard dl{margin:0;display:grid;gap:10px}
+.rcard dl>div{display:grid;grid-template-columns:170px minmax(0,1fr);gap:16px}
+.rcard dt{font-size:11.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding-top:3px}
+.rcard dd{margin:0;font-size:15px;line-height:1.6;min-width:0}
+.rcard dd p{margin:0 0 6px}.rcard dd ul{margin:0;padding-left:1.2em}
+.rcard .imgs dd{display:flex;flex-wrap:wrap;gap:8px}
+.rcard .imgs dd img,.rcard .imgs dd figure{width:150px;height:110px;object-fit:cover;border-radius:10px;margin:0}
+.rcard .imgs dd figure img{width:100%;height:100%;object-fit:cover}
+@media (max-width:640px){.rcard dl>div{grid-template-columns:1fr;gap:2px}}
+/* live embeds (GitHub Pages) */
+.vid.live{margin:1.2em 0}
+.vid.live iframe{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:14px;background:#000}
+.vid.live.short iframe{aspect-ratio:9/16;max-width:340px;margin-inline:auto}
+.vid.live.map iframe{aspect-ratio:4/3;background:#e9ede4}
+.vid.live.doc iframe{aspect-ratio:4/3;min-height:520px;background:#f3f4f6}
+/* back button: solid navy so it stands out on white */
+.backbtn{background:#1f3a5f!important;color:#fff!important;border-color:#1f3a5f!important;box-shadow:0 14px 30px -12px rgba(15,30,60,.55)!important}
+.backbtn:hover{background:#16304f!important}
+:root[data-theme="dark"] .backbtn{background:#9db8e8!important;color:#0c0e11!important;border-color:#9db8e8!important}
+#content ol.ans,#content ul.ans{list-style:none;margin:8px 0 16px;padding:12px 16px 12px 18px;border-left:3px solid #1f3a5f;background:color-mix(in srgb,#1f3a5f 6%,var(--surface));border-radius:0 12px 12px 0}
+#content .ans:before{content:"My answer";display:block;font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#1f3a5f;margin-bottom:4px}
+#content .ans>li{margin:0;color:var(--ink)}
+:root[data-theme="dark"] #content .ans{border-left-color:#9db8e8}:root[data-theme="dark"] #content .ans:before{color:#9db8e8}
+
 /* interactive home */
 .page.is-home{max-width:1040px}
 main{overflow-x:clip}
@@ -737,15 +777,57 @@ body.ix-open,body.cs-open{overflow:hidden}
     if ('IntersectionObserver' in window) { var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { io.disconnect(); if (!shown) { var bt = $('[data-act=view]', box); if (bt) bt.click(); } } }, { rootMargin: '300px' }); io.observe(box); }
     return register(el, box);
   }
+  // reading clean-up (display only; the saved page content is untouched)
+  function tidy(root) {
+    // course instructions that only make sense inside the class workspace
+    // answers written under a question (nested list right after a "?") are marked as my answers
+    $$('li', root).forEach(function (li) {
+      var sub = null, own = '';
+      Array.prototype.forEach.call(li.childNodes, function (n) { if (n.nodeType === 1 && /^(OL|UL)$/.test(n.tagName)) { if (!sub) sub = n; } else own += n.textContent; });
+      if (sub && /\?\s*$/.test(own.trim())) sub.classList.add('ans');
+    });    // wide tables (5+ columns) become one readable card per row
+    $$('table', root).forEach(function (t) {
+      if (t.closest('[data-ek]')) return;
+      var head = $$('thead th, tr:first-child th', t).map(function (th) { return th.textContent.trim(); });
+      if (head.length < 5) { var w = document.createElement('div'); w.className = 'tblwrap'; t.before(w); w.appendChild(t); return; }
+      var rows = $$('tbody tr', t).filter(function (tr) { return !tr.querySelector('th'); });
+      if (!rows.length) return;
+      var box = document.createElement('div'); box.className = 'rcards';
+      rows.forEach(function (tr) {
+        var cells = $$('td', tr), card = document.createElement('div'); card.className = 'rcard';
+        var first = cells[0] ? cells[0].textContent.trim() : '';
+        var html = first ? '<h4>' + esc(first) + '</h4>' : '';
+        var dl = '';
+        cells.forEach(function (td, i) {
+          if (i === 0 && first) return;
+          var txt = td.textContent.replace(/\s+/g, ' ').trim(), hasImg = td.querySelector('img');
+          if (!txt && !hasImg) return;
+          dl += '<div class="' + (hasImg ? 'imgs' : '') + '"><dt>' + esc(head[i] || '') + '</dt><dd>' + td.innerHTML + '</dd></div>';
+        });
+        card.innerHTML = html + '<dl>' + dl + '</dl>';
+        box.appendChild(card);
+      });
+      var cap = t.previousElementSibling;
+      t.replaceWith(box);
+    });
+  }
+  function ytId(u) { var m = /(?:youtu\.be\/|[?&]v=|embed\/|shorts\/)([\w-]{11})/.exec(u || ''); return m ? m[1] : ''; }
+  // links into the private Superhuman source docs point to the matching page here instead
+  var SH_MAP = { '_dwlpu4bkFn_': 'b02', '_dTYaJxxWaBT': 'g_alt' };
+  var DEAD = ['ljRJiN6nHek'];
   function upgrade(root) {
+    var live = state.site.liveEmbeds || /github\.io$/i.test(location.hostname);
+    $$('a[href*="docs.superhuman.com/d/"]', root).forEach(function (a) { var m = /\/d\/(_d[\w-]+)\//.exec(a.getAttribute('href')); if (m && SH_MAP[m[1]]) { a.setAttribute('href', '#' + SH_MAP[m[1]]); a.removeAttribute('target'); } });
+    DEAD.forEach(function (id) { $$('a[href*="' + id + '"]', root).forEach(function (a) { if (!a.nextSibling || !/no longer available/.test(a.nextSibling.textContent || '')) a.insertAdjacentHTML('afterend', ' <small class="muted">(this video is no longer available on YouTube)</small>'); }); });
     $$('.embed:not([data-ek])', root).forEach(function (el) {
-      var kind = el.getAttribute('data-kind'), url = el.getAttribute('data-url'), title = el.getAttribute('data-title'), thumb = el.getAttribute('data-thumb');
-      var node;
-      if (state.site.liveEmbeds && (kind === 'youtube' || kind === 'map') ) {
-        node = document.createElement('div'); node.className = 'vid';
-        var src = kind === 'youtube' ? 'https://www.youtube.com/embed/' + el.getAttribute('data-yt') : url;
-        node.innerHTML = '<iframe src="' + esc(src) + '" style="width:100%;aspect-ratio:16/9;border:0;border-radius:8px" allowfullscreen loading="lazy"></iframe>';
-      } else if (kind === 'youtube') node = card(kind, title || 'Video on YouTube', 'https://www.youtube.com/watch?v=' + el.getAttribute('data-yt'), thumb, 'Video · YouTube');
+      var kind = el.getAttribute('data-kind'), url = el.getAttribute('data-url') || '', title = el.getAttribute('data-title'), thumb = el.getAttribute('data-thumb');
+      var yid = kind === 'youtube' ? (el.getAttribute('data-yt') || ytId(url)) : '', drv = /drive\.google\.com\/file\/d\/([\w-]+)/.exec(url);
+      var node, fr = function (src, cls) { node = document.createElement('div'); node.className = 'vid live ' + (cls || ''); node.innerHTML = '<iframe src="' + esc(src) + '" title="' + esc(title || 'Embedded content') + '" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe>'; };
+      if (live && kind === 'youtube' && yid) fr('https://www.youtube-nocookie.com/embed/' + yid + '?rel=0', /shorts\//.test(url) ? 'short' : '');
+      else if (live && kind === 'map' && /\/maps\/embed/.test(url)) fr(url, 'map');
+      else if (live && drv) fr('https://drive.google.com/file/d/' + drv[1] + '/preview', 'doc');
+      else if (live && kind === 'form') fr(url + (url.indexOf('?') < 0 ? '?' : '&') + 'embedded=true', 'doc');
+      else if (kind === 'youtube') node = card(kind, title || 'Video on YouTube', 'https://www.youtube.com/watch?v=' + yid, thumb || (yid ? 'media/yt-' + yid + '.jpg' : ''), 'Video · YouTube');
       else if (kind === 'map' && thumb) {
         node = document.createElement('figure'); node.className = 'img';
         node.innerHTML = '<a href="' + esc(url) + '" target="_blank" rel="noopener"><img src="' + esc(thumb) + '" alt="Map" loading="lazy"></a><figcaption>Map screenshot · <a href="' + esc(url) + '" target="_blank" rel="noopener">Open in Google Maps ↗</a></figcaption>';
@@ -1485,7 +1567,8 @@ body.ix-open,body.cs-open{overflow:hidden}
       '<div id="content">' + p.html + '</div>' + (isAbout ? homeExtras() : '') + (p.id === 'vex' ? vexBlock() : '') +
       '<div class="pager">' + (prev ? '<a href="#' + esc(prev.id) + '"><small>Previous</small>' + esc(prev.title) + '</a>' : '') + (next ? '<a class="nx" href="#' + esc(next.id) + '"><small>Next</small>' + esc(next.title) + '</a>' : '') + '</div>');
     $$('#content p, #content li').forEach(function (el) { while (el.firstChild && el.firstChild.nodeName === 'BR') el.firstChild.remove(); });
-    if ($('#content')) { layout($('#content')); upgrade($('#content')); }
+    if ($('#content')) { layout($('#content')); upgrade($('#content')); if (!editing) tidy($('#content')); }
+    $$('#view a[href*="docs.superhuman.com/d/"]').forEach(function (a) { var m = /\/d\/(_d[\w-]+)\//.exec(a.getAttribute('href')); if (m && SH_MAP[m[1]]) { a.setAttribute('href', '#' + SH_MAP[m[1]]); a.removeAttribute('target'); a.textContent = a.textContent.replace(/\s*↗$/, ''); } });
     setEditable(editing);
     document.title = (p.id === 'home' ? state.site.name : p.title + ' · ' + state.site.name) + ' Portfolio';
     document.body.classList.remove('navopen');
