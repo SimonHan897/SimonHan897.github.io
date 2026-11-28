@@ -228,6 +228,13 @@ body.editing .adminpane{display:block}
 #content .ans:before{content:"My answer";display:block;font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#1f3a5f;margin-bottom:4px}
 #content .ans>li{margin:0;color:var(--ink)}
 :root[data-theme="dark"] #content .ans{border-left-color:#9db8e8}:root[data-theme="dark"] #content .ans:before{color:#9db8e8}
+#content .rows2{margin:1.6em 0;display:grid;gap:0}
+#content .r2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3.5vw,44px);align-items:center;padding:18px 0;border-top:1px solid var(--line)}
+#content .r2:first-child{border-top:0;padding-top:0}
+#content .c2>*:first-child{margin-top:0}#content .c2>*:last-child{margin-bottom:0}
+#content .c2:empty{display:none}
+#content .r2:has(.c2:empty){grid-template-columns:1fr}
+@media (max-width:760px){#content .r2{grid-template-columns:1fr}}
 
 /* interactive home */
 .page.is-home{max-width:1040px}
@@ -780,7 +787,26 @@ body.ix-open,body.cs-open{overflow:hidden}
   // reading clean-up (display only; the saved page content is untouched)
   function tidy(root) {
     // course instructions that only make sense inside the class workspace
-    // answers written under a question (nested list right after a "?") are marked as my answers
+    // two columns that alternate text and pictures become aligned rows (each picture beside its own text)
+    $$('.cols', root).forEach(function (cols) {
+      var cs = $$(':scope > .col', cols); if (cs.length !== 2) return;
+      var isPic = function (el) { return el.matches('figure, .gallery, .vid, .card, .pdfbox, table') || (!!el.querySelector('figure, img, .vid, .card, .pdfbox, table') && !el.querySelector('p, li, h1, h2, h3, h4, h5')); };
+      var chunks = cs.map(function (c) {
+        var out = [], cur = null;
+        Array.prototype.slice.call(c.children).forEach(function (el) { var t = isPic(el) ? 'p' : 't'; if (!cur || cur.t !== t) { cur = { t: t, els: [] }; out.push(cur); } cur.els.push(el); });
+        return out;
+      });
+      if (chunks[0].length < 2 || chunks[1].length < 2) return;
+      var mixed = function (ch) { return ch.some(function (x) { return x.t === 'p'; }) && ch.some(function (x) { return x.t === 't'; }); };
+      if (!mixed(chunks[0]) || !mixed(chunks[1])) return;
+      var rows = document.createElement('div'), n = Math.max(chunks[0].length, chunks[1].length); rows.className = 'rows2';
+      for (var i = 0; i < n; i++) {
+        var r = document.createElement('div'); r.className = 'r2';
+        [0, 1].forEach(function (k) { var cell = document.createElement('div'); cell.className = 'c2' + (chunks[k][i] && chunks[k][i].t === 'p' ? ' pic' : ''); (chunks[k][i] ? chunks[k][i].els : []).forEach(function (el) { cell.appendChild(el); }); r.appendChild(cell); });
+        rows.appendChild(r);
+      }
+      cols.replaceWith(rows);
+    });    // answers written under a question (nested list right after a "?") are marked as my answers
     $$('li', root).forEach(function (li) {
       var sub = null, own = '';
       Array.prototype.forEach.call(li.childNodes, function (n) { if (n.nodeType === 1 && /^(OL|UL)$/.test(n.tagName)) { if (!sub) sub = n; } else own += n.textContent; });
