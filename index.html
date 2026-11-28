@@ -654,6 +654,30 @@ body.ix-open,body.cs-open{overflow:hidden}
 .lib-res{align-items:start}
 .lib-sec{margin:40px 0 16px;font-size:clamp(22px,2.4vw,28px);letter-spacing:-.025em}#libproj .lib-sec{margin-top:8px}.cw-more{margin:8px 0 0;color:var(--p-muted)}
 .edu{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:20px 32px;align-items:center;padding:24px 28px;margin:6px 0 8px}.edu .lib-sec{margin:0 0 6px}.edu p{margin:0 0 4px;color:var(--p-muted)}.edu p b{color:var(--p-ink)}.edu ul{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:15px}.edu ul b{font-size:22px;font-family:var(--display);color:var(--p-navy);margin-right:4px}@media (max-width:860px){.edu{grid-template-columns:1fr}}
+/* quick links (top) + matching contact buttons: clean liquid glass, gentle hover */
+.ql{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px;max-width:660px}
+.ql-a,.ct .pill{position:relative;display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;font-size:14px;font-weight:500;text-decoration:none;color:var(--p-ink);background:var(--p-glass);border:1px solid var(--p-glass-b);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);box-shadow:inset 0 1px 0 var(--p-glass-b),0 6px 18px -12px rgba(15,30,60,.35);transition:transform .2s ease,box-shadow .25s ease,border-color .25s ease,color .2s ease}
+.ql-a i,.ct .pill i{font-style:normal;color:var(--p-muted);transition:transform .2s ease,color .2s ease}
+.ql-a:hover,.ct .pill:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--p-navy) 45%,transparent);box-shadow:inset 0 1px 0 var(--p-glass-b),0 12px 26px -12px rgba(31,58,95,.45);color:var(--p-navy)}
+.ql-a:hover i,.ct .pill:hover i{transform:translateX(2px);color:var(--p-navy)}
+.ql-a.pri,.ct .pill.pri{color:#fff;border-color:rgba(255,255,255,.4);background:linear-gradient(135deg,rgba(31,58,95,.92),rgba(76,116,176,.85))}
+.ql-a.pri i,.ct .pill.pri i{color:rgba(255,255,255,.85)}
+.ql-a.pri:hover,.ct .pill.pri:hover{color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 14px 28px -12px rgba(31,58,95,.6)}
+.ql-a:focus-visible,.ct .pill:focus-visible{outline:2px solid #4c8dff;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.ql-a,.ct .pill,.ql-a i,.ct .pill i{transition:none}}
+/* clean hero: one line for looking-for + tags, even spacing between groups */
+.ph-tx{display:flex;flex-direction:column}
+.ph-tx .ph-lead{margin-bottom:20px}
+.ph-badges{gap:6px}.ph-badges li{font-size:12.5px;padding:6px 12px}
+.ph-seek{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:20px;max-width:none}
+.ph-seek .sk-h{display:contents}
+.ph-seek .sk-h b{margin-right:2px}
+.kw-main{display:contents}
+.kw-main span{font-size:13px;padding:5px 12px}
+.ql{margin-top:20px;padding-top:20px;border-top:1px solid var(--p-line);max-width:none;gap:8px}
+.ql-a{padding:8px 14px;font-size:13.5px}
+@media (max-width:760px){.mirror{-webkit-box-reflect:unset;margin-bottom:8px}.ql{gap:6px}.ql-a{padding:7px 12px;font-size:13px}}
+body.home-mode{overflow-x:hidden}.pv{overflow-x:clip}
 
 /* ===== ARGUS phone walkthrough (pinned while scrolling) ===== */
 .ag{position:relative;height:calc(100vh + var(--n) * 75vh);background:var(--p-bg)}
@@ -1321,13 +1345,17 @@ html.intro-on,html.intro-on body{overflow:hidden}
       col('About', [a('#about', 'About me'), a('#education', 'Education and skills'), a('#s-timeline', 'Timeline'), a(LOGBOOK, 'UAS logbook', 1), a(RESUME, 'Résumé', 1), a(LINKEDIN, 'LinkedIn', 1), a(STORY.contact.gh, 'GitHub', 1)]) +
       '</div></div>';
   }
+  function quickLinks() {
+    var L = [['Résumé', RESUME, 1], ['LinkedIn', LINKEDIN, 1], ['GitHub', STORY.contact.gh, 1], ['Logbook', LOGBOOK, 1], ['Education', '#education', 0]];
+    return '<nav class="ql" aria-label="Quick links">' + L.map(function (l, i) { return '<a class="ql-a' + (i === 0 ? ' pri' : '') + '" href="' + esc(l[1]) + '"' + (l[2] ? ' target="_blank" rel="noopener"' : '') + '><span>' + esc(l[0]) + '</span><i aria-hidden="true">' + (l[2] ? '&#8599;' : '&#8250;') + '</i></a>'; }).join('') + '</nav>';
+  }
   function heroHtml() {
     var badges = ['GPA 4.00', 'Part 107 · Nov 10, 2025', 'Private Pilot · Sep 25, 2026', 'VEX Worlds Think Award'];
     return '<section class="ph" id="s-path"><div class="ph-bg" aria-hidden="true"></div><div class="in ph-top">' +
       '<div class="mirror"><img src="media/simon-portrait.jpg" alt="Simon Han"></div>' +
       '<div class="ph-tx"><p class="kick">Purdue University · Class of 2029</p><h1 id="ttl">Simon Han</h1>' +
       '<p class="ph-lead">Dual major in Unmanned Aerial Systems and Robotics Engineering Technology. I fly, build and program aircraft, and I do it all at once.</p>' +
-      '<ul class="ph-badges">' + badges.map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('') + '</ul><div class="ph-seek"><p class="sk-h"><b>Looking for</b> 2027 internships</p><div class="kw-main"><span>Robotics</span><span>Autonomy</span><span>Drones / UAS</span></div></div></div></div>' +
+      '<ul class="ph-badges">' + badges.map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('') + '</ul><div class="ph-seek"><p class="sk-h"><b>Looking for</b> 2027 internships</p><div class="kw-main"><span>Robotics</span><span>Autonomy</span><span>Drones / UAS</span></div></div>' + quickLinks() + '</div></div>' +
       '<div class="in ask"><h2>What brings you here?</h2><p class="sub">Pick one and I will walk you through what matters to you. Everything else is one click away under See everything.</p>' +
       '<div class="who">' + ['hire', 'grad', 'eng'].map(function (k) { return '<button type="button" class="glass who-b" data-w="' + k + '"><b>' + esc(ROUTES[k].n) + '</b><span>' + esc(ROUTES[k].s) + '</span><em>' + ROUTES[k].steps.length + ' steps &#8594;</em></button>'; }).join('') + '</div>' +
       '<div class="route" id="route" aria-live="polite"></div></div></section>';
