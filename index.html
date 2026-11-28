@@ -647,6 +647,11 @@ body.ix-open,body.cs-open{overflow:hidden}
 .now b.done{margin-left:10px}
 @media (max-width:760px){.kw-row small{width:100%}}
 .ph-seek{max-width:660px}
+/* library group headings: clearly different from item titles */
+.lib-g h3{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px;padding:0 0 10px;border-bottom:2px solid var(--p-navy);font-family:var(--body);font-size:12.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--p-gold)}
+.lib-g h3 em{font-style:normal;font-size:11.5px;font-weight:600;letter-spacing:0;min-width:24px;height:22px;padding:0 8px;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;color:#fff;background:var(--p-navy)}
+.lib-g{padding:18px 18px 8px;border-radius:20px;background:var(--p-glass);border:1px solid var(--p-glass-b);box-shadow:var(--p-glass-s)}
+.lib-res{align-items:start}
 
 /* ===== ARGUS phone walkthrough (pinned while scrolling) ===== */
 .ag{position:relative;height:calc(100vh + var(--n) * 75vh);background:var(--p-bg)}
@@ -1421,7 +1426,7 @@ html.intro-on,html.intro-on body{overflow:hidden}
       });
       $('#lres').innerHTML = out ? '<ul class="lib-l">' + out + '</ul>' : '<p class="muted">No matches.</p>'; return;
     }
-    STORY.disc.forEach(function (g, k) { if (d >= 0 && d !== k) return; out += '<div class="lib-g"><h3>' + esc(g[0]) + '</h3><ul class="lib-l">' + g[1].map(function (id) { var p = byId(id); return p ? item(p) : ''; }).join('') + '</ul></div>'; });
+    STORY.disc.forEach(function (g, k) { if (d >= 0 && d !== k) return; out += '<div class="lib-g"><h3><span>' + esc(g[0]) + '</span><em>' + g[1].filter(function (id) { return byId(id); }).length + '</em></h3><ul class="lib-l">' + g[1].map(function (id) { var p = byId(id); return p ? item(p) : ''; }).join('') + '</ul></div>'; });
     $('#lres').innerHTML = out;
   }
 
