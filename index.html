@@ -1619,7 +1619,7 @@ html.intro-on,html.intro-on body{overflow:hidden}
     ov.innerHTML = '<svg viewBox="0 0 640 360" aria-hidden="true">' +
       '<path class="i-ln i-run" d="M40 300 L600 300"/>' +
       '<path class="i-ln i-mark" d="M90 312 H130 M190 312 H230 M290 312 H330 M390 312 H430 M490 312 H530"/>' +
-      '<g class="i-vtol"><g transform="translate(150 262)">' +
+      '<g class="i-vtol"><g transform="translate(268 262) scale(-1 1)">' +
       '<path class="i-ln i-body" d="M0 22 C 10 12, 40 10, 92 12 L 110 4 L 116 4 L 112 18 C 90 26, 30 30, 0 22 Z"/>' +
       '<path class="i-ln" d="M40 16 L 70 16" stroke-width="4"/><path class="i-ln" d="M22 4 H 84" stroke-width="3"/>' +
       '<g class="i-prop"><ellipse cx="22" cy="2" rx="16" ry="2.4"/></g><g class="i-prop"><ellipse cx="84" cy="2" rx="16" ry="2.4"/></g>' +
@@ -1852,7 +1852,7 @@ html.intro-on,html.intro-on body{overflow:hidden}
     var syncBack = function () {
       var e = navStack[navStack.length - 1];
       backBtn.hidden = !e; document.body.classList.toggle('has-back', !!e);
-      if (e) backBtn.innerHTML = '<span aria-hidden="true">&#8592;</span> Back to ' + esc(labelOf(e.h));
+      if (e) { var lb = labelOf(e.h); backBtn.innerHTML = '<span aria-hidden="true">&#8592;</span> ' + (lb === 'where you were' ? 'Back' : 'Back to ' + esc(lb)); backBtn.setAttribute('aria-label', lb === 'where you were' ? 'Back to where you were' : 'Back to ' + lb); }
     };
     window.portfolioBack = function () { var e = navStack[navStack.length - 1]; if (!e) return false; location.hash = '#' + e.h; return true; };
     backBtn.addEventListener('click', window.portfolioBack);
