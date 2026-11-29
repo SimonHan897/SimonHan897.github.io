@@ -678,6 +678,17 @@ body.ix-open,body.cs-open{overflow:hidden}
 .ql-a{padding:8px 14px;font-size:13.5px}
 @media (max-width:760px){.mirror{-webkit-box-reflect:unset;margin-bottom:8px}.ql{gap:6px}.ql-a{padding:7px 12px;font-size:13px}}
 body.home-mode{overflow-x:hidden}.pv{overflow-x:clip}
+/* hero v3: portrait | text | vertical quick links; looking-for on two rows */
+.ph-top{grid-template-columns:minmax(0,.8fr) minmax(0,1.25fr) 180px;gap:clamp(24px,4vw,56px)}
+.ph-seek{display:grid;gap:8px;justify-items:start}
+.ph-seek .sk-h{display:block;margin:0}
+.kw-main{display:flex}
+.ql{flex-direction:column;flex-wrap:nowrap;align-self:center;gap:8px;margin:0;padding:6px 0 6px 22px;border-top:0;border-left:1px solid var(--p-line);max-width:none}
+.ql-h{margin:0 0 4px;font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--p-gold)}
+.ql-a{justify-content:space-between;width:100%;padding:10px 16px}
+.ql-a:hover{transform:translateX(3px)}
+@media (max-width:1100px){.ph-top{grid-template-columns:minmax(0,.8fr) minmax(0,1.25fr)}.ql{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;border-left:0;border-top:1px solid var(--p-line);padding:18px 0 0}.ql-h{width:100%}.ql-a{width:auto}}
+@media (max-width:760px){.ph-top{grid-template-columns:1fr}}
 
 /* ===== ARGUS phone walkthrough (pinned while scrolling) ===== */
 .ag{position:relative;height:calc(100vh + var(--n) * 75vh);background:var(--p-bg)}
@@ -1347,7 +1358,7 @@ html.intro-on,html.intro-on body{overflow:hidden}
   }
   function quickLinks() {
     var L = [['Résumé', RESUME, 1], ['LinkedIn', LINKEDIN, 1], ['GitHub', STORY.contact.gh, 1], ['Logbook', LOGBOOK, 1], ['Education', '#education', 0]];
-    return '<nav class="ql" aria-label="Quick links">' + L.map(function (l, i) { return '<a class="ql-a' + (i === 0 ? ' pri' : '') + '" href="' + esc(l[1]) + '"' + (l[2] ? ' target="_blank" rel="noopener"' : '') + '><span>' + esc(l[0]) + '</span><i aria-hidden="true">' + (l[2] ? '&#8599;' : '&#8250;') + '</i></a>'; }).join('') + '</nav>';
+    return '<nav class="ql" aria-label="Quick links"><p class="ql-h">Quick links</p>' + L.map(function (l, i) { return '<a class="ql-a' + (i === 0 ? ' pri' : '') + '" href="' + esc(l[1]) + '"' + (l[2] ? ' target="_blank" rel="noopener"' : '') + '><span>' + esc(l[0]) + '</span><i aria-hidden="true">' + (l[2] ? '&#8599;' : '&#8250;') + '</i></a>'; }).join('') + '</nav>';
   }
   function heroHtml() {
     var badges = ['GPA 4.00', 'Part 107 · Nov 10, 2025', 'Private Pilot · Sep 25, 2026', 'VEX Worlds Think Award'];
@@ -1355,7 +1366,7 @@ html.intro-on,html.intro-on body{overflow:hidden}
       '<div class="mirror"><img src="media/simon-portrait.jpg" alt="Simon Han"></div>' +
       '<div class="ph-tx"><p class="kick">Purdue University · Class of 2029</p><h1 id="ttl">Simon Han</h1>' +
       '<p class="ph-lead">Dual major in Unmanned Aerial Systems and Robotics Engineering Technology. I fly, build and program aircraft, and I do it all at once.</p>' +
-      '<ul class="ph-badges">' + badges.map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('') + '</ul><div class="ph-seek"><p class="sk-h"><b>Looking for</b> 2027 internships</p><div class="kw-main"><span>Robotics</span><span>Autonomy</span><span>Drones / UAS</span></div></div>' + quickLinks() + '</div></div>' +
+      '<ul class="ph-badges">' + badges.map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('') + '</ul><div class="ph-seek"><p class="sk-h"><b>Looking for</b> 2027 internships</p><div class="kw-main"><span>Robotics</span><span>Autonomy</span><span>Drones / UAS</span></div></div></div>' + quickLinks() + '</div>' +
       '<div class="in ask"><h2>What brings you here?</h2><p class="sub">Pick one and I will walk you through what matters to you. Everything else is one click away under See everything.</p>' +
       '<div class="who">' + ['hire', 'grad', 'eng'].map(function (k) { return '<button type="button" class="glass who-b" data-w="' + k + '"><b>' + esc(ROUTES[k].n) + '</b><span>' + esc(ROUTES[k].s) + '</span><em>' + ROUTES[k].steps.length + ' steps &#8594;</em></button>'; }).join('') + '</div>' +
       '<div class="route" id="route" aria-live="polite"></div></div></section>';
