@@ -689,6 +689,19 @@ body.home-mode{overflow-x:hidden}.pv{overflow-x:clip}
 .ql-a:hover{transform:translateX(3px)}
 @media (max-width:1100px){.ph-top{grid-template-columns:minmax(0,.8fr) minmax(0,1.25fr)}.ql{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;border-left:0;border-top:1px solid var(--p-line);padding:18px 0 0}.ql-h{width:100%}.ql-a{width:auto}}
 @media (max-width:760px){.ph-top{grid-template-columns:1fr}}
+/* hero back to two columns; quick access lives in the top bar */
+.ph-top{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}
+.gh-tools{align-items:center}
+.gh-soc{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;color:var(--p-muted);transition:color .2s,background .2s,transform .2s}
+.gh-soc svg{width:19px;height:19px}
+.gh-soc:hover{color:var(--p-navy);background:var(--p-soft);transform:translateY(-1px)}
+.gh-res{display:inline-flex;align-items:center;text-decoration:none;color:#fff!important;border-color:rgba(255,255,255,.4)!important;background:linear-gradient(135deg,#1f3a5f,#4c74b0)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 16px -10px rgba(31,58,95,.6);transition:transform .2s,box-shadow .2s}
+.gh-res:hover{transform:translateY(-1px);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 10px 22px -10px rgba(31,58,95,.7)}
+.gh-all{background:var(--p-bg)!important;color:var(--p-ink)!important;border-color:var(--p-line)!important}
+.gh-nav a{padding:7px 10px}
+@media (max-width:1180px){.gh-soc{display:none}}
+@media (max-width:420px){.gh-all{display:none}}
+@media (max-width:760px){.ph-top{grid-template-columns:1fr}}
 
 /* ===== ARGUS phone walkthrough (pinned while scrolling) ===== */
 .ag{position:relative;height:calc(100vh + var(--n) * 75vh);background:var(--p-bg)}
@@ -1344,7 +1357,7 @@ html.intro-on,html.intro-on body{overflow:hidden}
   function headerHtml() {
     return '<header class="gh" id="gh"><a class="gh-brand" href="#s-path">Simon Han</a><nav class="gh-nav" aria-label="Main"><ul>' +
       SECS.map(function (c) { return '<li><a href="#s-' + c[0] + '" data-spy="s-' + c[0] + '">' + c[1] + '</a></li>'; }).join('') + '</ul></nav>' +
-      '<div class="gh-tools"><button class="gh-b gh-all" type="button" id="allBtn" aria-expanded="false">See everything</button><button class="gh-b" type="button" data-do="theme" aria-label="Light or dark">&#9680;</button><button class="gh-b gh-menu" type="button" aria-label="Menu" aria-expanded="false">&#9776;</button></div></header>';
+      '<div class="gh-tools"><a class="gh-soc" href="' + LINKEDIN + '" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="4.5" fill="currentColor"/><path d="M7.2 10v7M7.2 7.1v.1M11 17v-4.2c0-1.7 1-2.8 2.5-2.8s2.4 1.1 2.4 2.8V17M11 10v7" stroke="var(--p-bg)" stroke-width="2" stroke-linecap="round" fill="none"/></svg></a><a class="gh-soc" href="' + STORY.contact.gh + '" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1.5a10.5 10.5 0 0 0-3.3 20.5c.5.1.7-.2.7-.5v-1.8c-2.9.6-3.5-1.4-3.5-1.4-.5-1.2-1.2-1.5-1.2-1.5-1-.7.1-.7.1-.7 1 .1 1.6 1.1 1.6 1.1.9 1.6 2.5 1.1 3.1.9.1-.7.4-1.1.7-1.4-2.3-.3-4.8-1.2-4.8-5.2 0-1.1.4-2.1 1.1-2.8-.1-.3-.5-1.4.1-2.8 0 0 .9-.3 2.9 1.1a10 10 0 0 1 5.2 0c2-1.4 2.9-1.1 2.9-1.1.6 1.4.2 2.5.1 2.8.7.8 1.1 1.7 1.1 2.8 0 4-2.5 4.9-4.8 5.2.4.3.7 1 .7 1.9v2.9c0 .3.2.6.7.5A10.5 10.5 0 0 0 12 1.5z"/></svg></a><a class="gh-b gh-res" href="' + RESUME + '" target="_blank" rel="noopener">Résumé</a><button class="gh-b gh-all" type="button" id="allBtn" aria-expanded="false">See everything</button><button class="gh-b" type="button" data-do="theme" aria-label="Light or dark">&#9680;</button><button class="gh-b gh-menu" type="button" aria-label="Menu" aria-expanded="false">&#9776;</button></div></header>';
   }
   function indexHtml() {
     var col = function (h, items) { return '<div><h3>' + h + '</h3><ul>' + items.join('') + '</ul></div>'; };
@@ -1366,7 +1379,7 @@ html.intro-on,html.intro-on body{overflow:hidden}
       '<div class="mirror"><img src="media/simon-portrait.jpg" alt="Simon Han"></div>' +
       '<div class="ph-tx"><p class="kick">Purdue University · Class of 2029</p><h1 id="ttl">Simon Han</h1>' +
       '<p class="ph-lead">Dual major in Unmanned Aerial Systems and Robotics Engineering Technology. I fly, build and program aircraft, and I do it all at once.</p>' +
-      '<ul class="ph-badges">' + badges.map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('') + '</ul><div class="ph-seek"><p class="sk-h"><b>Looking for</b> 2027 internships</p><div class="kw-main"><span>Robotics</span><span>Autonomy</span><span>Drones / UAS</span></div></div></div>' + quickLinks() + '</div>' +
+      '<ul class="ph-badges">' + badges.map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('') + '</ul><div class="ph-seek"><p class="sk-h"><b>Looking for</b> 2027 internships</p><div class="kw-main"><span>Robotics</span><span>Autonomy</span><span>Drones / UAS</span></div></div></div></div>' +
       '<div class="in ask"><h2>What brings you here?</h2><p class="sub">Pick one and I will walk you through what matters to you. Everything else is one click away under See everything.</p>' +
       '<div class="who">' + ['hire', 'grad', 'eng'].map(function (k) { return '<button type="button" class="glass who-b" data-w="' + k + '"><b>' + esc(ROUTES[k].n) + '</b><span>' + esc(ROUTES[k].s) + '</span><em>' + ROUTES[k].steps.length + ' steps &#8594;</em></button>'; }).join('') + '</div>' +
       '<div class="route" id="route" aria-live="polite"></div></div></section>';
