@@ -892,6 +892,12 @@ body.home-mode{overflow-x:hidden}.pv{overflow-x:clip}
 :root:has(body.home-mode){scroll-snap-type:y proximity}
 #s-argus{scroll-snap-align:start;scroll-margin-top:60px}
 @media (max-width:860px){.tc{height:calc(100vh + var(--n) * 55vh)}.tc-pin{padding-top:10px}}
+/* keep the whole contents list on screen on shorter displays */
+.tc-pin{padding-top:clamp(12px,4vh,56px);padding-bottom:12px}
+.tc h2{margin-bottom:clamp(8px,1.4vh,14px)}
+.tc-it{padding-top:clamp(5px,1.1vh,9px);padding-bottom:clamp(5px,1.1vh,9px)}
+@media (max-height:820px){.tc h2{font-size:clamp(24px,2.6vw,34px)}.tc .kick{margin-bottom:4px}.tc-list .tt b{font-size:17px}.tc-list li.on p{max-height:40px;margin-bottom:6px}.tc-list p{font-size:13px}.tc-dev{--H:min(440px,calc(100vh - 200px))}}
+@media (max-height:700px){.tc-list .tt small{display:none}.tc-list li.on .tt small{display:block}.tc-list li.on p{display:none}.tc-dev .ag-hint{display:none}.tc-dev{--H:calc(100vh - 150px)}}
 /* ===== opening animation (cleared for takeoff) ===== */
 html.intro-on,html.intro-on body{overflow:hidden}
 .opintro{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;background:var(--p-bg,#fff);cursor:pointer;transition:opacity .6s ease,visibility .6s;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
