@@ -702,6 +702,26 @@ body.home-mode{overflow-x:hidden}.pv{overflow-x:clip}
 @media (max-width:1180px){.gh-soc{display:none}}
 @media (max-width:420px){.gh-all{display:none}}
 @media (max-width:760px){.ph-top{grid-template-columns:1fr}}
+/* library: learn / apply / practice, compact groups */
+.lib-sec .step{display:inline-block;margin-right:10px;padding:3px 10px;border-radius:999px;font-family:var(--body);font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;vertical-align:middle;color:#fff;background:linear-gradient(135deg,#1f3a5f,#4c74b0)}
+.lib-g:not(.open) .lib-l li:nth-child(n+5){display:none}
+.lib-more{font:inherit;font-size:13px;font-weight:500;margin:8px 0 6px;padding:6px 12px;border-radius:999px;border:1px solid var(--p-line);background:var(--p-bg);color:var(--p-navy);cursor:pointer}
+.lib-more:hover{border-color:var(--p-navy)}
+/* less empty space */
+.sec{padding:clamp(56px,7vw,92px) 0}
+.sec .sub{margin-bottom:24px}
+.sec h2{margin-bottom:8px}
+.ph{padding-bottom:40px}
+.ask{margin-top:clamp(96px,11vw,140px)}
+.lib-sec{margin:28px 0 12px}
+.lib-bar{margin:24px 0 8px}
+#libgroups{grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+#libgroups .lib-g{padding:14px 14px 6px}
+#libgroups .lib-g:not(.open) .lib-l li:nth-child(n+4){display:none}
+#libgroups .lib-l b{font-size:14px;line-height:1.35}#libgroups .lib-l small{font-size:11.5px}
+#libgroups .lib-g h3{font-size:11px;letter-spacing:.1em}
+@media (max-width:1100px){#libgroups{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:700px){#libgroups{grid-template-columns:1fr}}
 
 /* ===== ARGUS phone walkthrough (pinned while scrolling) ===== */
 .ag{position:relative;height:calc(100vh + var(--n) * 75vh);background:var(--p-bg)}
@@ -777,6 +797,13 @@ body.home-mode{overflow-x:hidden}.pv{overflow-x:clip}
 .ag-pin{align-items:flex-start;overflow:visible;padding-top:clamp(18px,4vh,44px)}
 .ag h2{padding-top:.06em}
 @media (max-height:820px){.ag .sub{display:none}.ag h2{font-size:clamp(26px,3vw,38px)}.ag-steps button{padding:9px 0}.ag-stats{margin-top:12px}.phone{height:min(560px,calc(100vh - 130px))}}
+/* one-screen ARGUS section (no scroll-pinning) */
+.ag{height:auto!important}
+.ag-pin{position:relative!important;top:0!important;height:auto!important;overflow:visible;padding:clamp(56px,7vw,88px) 0!important;align-items:center}
+.phone{height:min(600px,78vh);cursor:pointer}
+.ag-steps button:hover .t{color:var(--p-navy)}
+@media (max-width:860px){.ag-steps li:not(.on){display:block}.ag-steps li:not(.on) .ag-d{display:none}.ag-steps{border-top:1px solid var(--p-line)}.ag .kick{display:block}.ag-pin{padding-top:40px!important}.phone{height:min(52vh,460px)}}
+@media (max-width:860px){.phone{-webkit-box-reflect:unset}.ag-dev{margin-bottom:8px}}
 /* ===== opening animation (cleared for takeoff) ===== */
 html.intro-on,html.intro-on body{overflow:hidden}
 .opintro{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;background:var(--p-bg,#fff);cursor:pointer;transition:opacity .6s ease,visibility .6s;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
@@ -1424,12 +1451,12 @@ html.intro-on,html.intro-on body{overflow:hidden}
     var cw = STORY.courses.map(function (c) {
       return '<div class="glass cw"><div><h3>' + esc(c.t) + '</h3><p>' + esc(c.d) + '</p><a class="more" href="#' + c.id + '">Open course &#8250;</a></div><ul class="cw-l">' + c.labs.map(function (id) { return '<li><a href="#' + id + '">' + esc(pgTitle(id).replace(/^Lab (\d+)\s*[·\-:]?\s*/i, 'Lab $1 · ')) + '</a></li>'; }).join('') + '</ul></div>';
     }).join('');
-    return '<section class="sec" id="s-coursework"><div class="in"><p class="kick">Library</p><h2>Projects, reports and coursework</h2><p class="sub">Education first, then projects and courses. Search or filter to find any report.</p>' +
-      '<div class="glass edu"><div><h3 class="lib-sec">Education</h3><p><b>Purdue University</b>, expected May 2029</p><p>B.S. Unmanned Aerial Systems + B.S. Robotics Engineering Technology (Autonomy and UXVs)</p></div><ul><li><b>4.00</b> GPA</li><li>Dean’s List and Semester Honors</li><li>FAA Part 107 · Part 61 Private Pilot</li></ul><a class="pill" href="#education">Education and skills &#8250;</a></div>' +
+    return '<section class="sec" id="s-coursework"><div class="in"><p class="kick">Library</p><h2>Learn. Apply. Practice.</h2><p class="sub">What I studied, where I applied it, and the hands-on labs behind it. Search to find any report.</p>' +
+      '<div class="glass edu"><div><h3 class="lib-sec"><span class="step">Learn</span>Education</h3><p><b>Purdue University</b>, expected May 2029</p><p>B.S. Unmanned Aerial Systems + B.S. Robotics Engineering Technology (Autonomy and UXVs)</p></div><ul><li><b>4.00</b> GPA</li><li>Dean’s List and Semester Honors</li><li>FAA Part 107 · Part 61 Private Pilot</li></ul><a class="pill" href="#education">Education and skills &#8250;</a></div>' +
       '<div class="lib-bar"><input id="lq" type="search" placeholder="Search labs, reports, tools…" aria-label="Search the library"><div class="lib-f" id="lf"><button type="button" class="on" data-d="all">All</button><button type="button" data-d="proj">Projects</button><button type="button" data-d="course">Coursework</button></div></div>' +
       '<div id="lres" class="lib-res" hidden></div>' +
-      '<div id="libproj"><h3 class="lib-sec">Projects</h3><div id="libgroups" class="lib-res"></div></div>' +
-      '<div id="cwblock"><h3 class="lib-sec">Coursework</h3>' + cw + '</div></div></section>';
+      '<div id="libproj"><h3 class="lib-sec"><span class="step">Apply</span>Projects</h3><div id="libgroups" class="lib-res"></div></div>' +
+      '<div id="cwblock"><h3 class="lib-sec"><span class="step">Practice</span>Coursework</h3>' + cw + '</div></div></section>';
   }
   function skillsHtml() {
     return '<section class="sec alt" id="s-skills"><div class="in"><p class="kick">Skills</p><h2>Skills, tied to the work that used them</h2><p class="sub">Select a skill to see which project used it.</p>' +
@@ -1491,7 +1518,7 @@ html.intro-on,html.intro-on body{overflow:hidden}
       projBox.hidden = true; cwBox.hidden = true; return;
     }
     res.hidden = true; projBox.hidden = f === 'course'; cwBox.hidden = f === 'proj';
-    $('#libgroups').innerHTML = PGROUPS.map(function (g) { return '<div class="lib-g"><h3><span>' + esc(g[0]) + '</span><em>' + g[1].filter(function (id) { return byId(id); }).length + '</em></h3><ul class="lib-l">' + g[1].map(function (id) { var p = byId(id); return p ? item(p) : ''; }).join('') + '</ul></div>'; }).join('');
+    $('#libgroups').innerHTML = PGROUPS.map(function (g) { return '<div class="lib-g"><h3><span>' + esc(g[0]) + '</span><em>' + g[1].filter(function (id) { return byId(id); }).length + '</em></h3><ul class="lib-l">' + g[1].map(function (id) { var p = byId(id); return p ? item(p) : ''; }).join('') + '</ul>' + (g[1].length > 3 ? '<button type="button" class="lib-more">Show all ' + g[1].length + '</button>' : '') + '</div>'; }).join('');
   }
 
   // ---------- routing and init ----------
@@ -1544,6 +1571,7 @@ html.intro-on,html.intro-on body{overflow:hidden}
     }); });
     // library
     libRender(); $('#lq').addEventListener('input', libRender);
+    $('#libgroups').addEventListener('click', function (e) { var b = e.target.closest('.lib-more'); if (!b) return; var g = b.closest('.lib-g'), o = g.classList.toggle('open'); b.textContent = o ? 'Show less' : 'Show all ' + g.querySelectorAll('.lib-l li').length; });
     $$('#lf button').forEach(function (b) { b.addEventListener('click', function () { $$('#lf button').forEach(function (x) { x.classList.remove('on'); }); b.classList.add('on'); libRender(); }); });
     if (!reduce) $('#story').classList.add('anim');
   }
@@ -1647,33 +1675,26 @@ html.intro-on,html.intro-on body{overflow:hidden}
       '</div></div></section>';
   }
   function initArgus() {
-    var sec = $('#s-argus'), phone = $('#phone'), cap = $('#phcap'), hint = $('#aghint'), n = AG.length, cur = -1, zoomed = null;
-    var setState = function (i, z) {
-      if (i !== cur) {
-        cur = i;
-        $$('.scn', phone).forEach(function (s, k) { s.classList.toggle('on', k === i); });
-        $$('#agsteps li').forEach(function (li, k) { li.classList.toggle('on', k === i); li.classList.toggle('past', k < i); });
-        cap.innerHTML = '<b>' + esc(AG[i].t) + '</b><span>' + esc(AG[i].z) + '</span>';
-        zoomed = null;
-      }
-      if (z !== zoomed) {
-        zoomed = z;
-        $$('.scn', phone).forEach(function (s, k) { s.classList.toggle('zoom', k === i && z); });
-        cap.classList.toggle('show', z);
-        hint.textContent = z ? 'Zoomed in: ' + AG[i].t : 'Scroll to zoom in';
-      }
+    // one screen: click a step (or let it play); each step shows the scene, then zooms into the detail
+    var sec = $('#s-argus'), phone = $('#phone'), cap = $('#phcap'), hint = $('#aghint'), n = AG.length, cur = -1, timers = [], auto = true;
+    var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var clear = function () { timers.forEach(clearTimeout); timers = []; };
+    var show = function (i) {
+      clear(); cur = i;
+      $$('.scn', phone).forEach(function (s, k) { s.classList.toggle('on', k === i); s.classList.remove('zoom'); });
+      $$('#agsteps li').forEach(function (li, k) { li.classList.toggle('on', k === i); li.classList.toggle('past', k < i); });
+      cap.classList.remove('show'); cap.innerHTML = '<b>' + esc(AG[i].t) + '</b><span>' + esc(AG[i].z) + '</span>';
+      hint.textContent = 'Step ' + (i + 1) + ' of ' + n;
+      timers.push(setTimeout(function () { var s = $$('.scn', phone)[i]; if (s) s.classList.add('zoom'); cap.classList.add('show'); hint.textContent = 'Zoomed in: ' + AG[i].t; }, reduce ? 0 : 1300));
+      if (auto && !reduce) timers.push(setTimeout(function () { show((cur + 1) % n); }, 5200));
     };
-    var onScroll = function () {
-      var r = sec.getBoundingClientRect(), span = Math.max(1, r.height - window.innerHeight), p = Math.max(0, Math.min(0.9999, -r.top / span));
-      var u = p * n, i = Math.floor(u), f = u - i;
-      setState(i, f > 0.45);
-    };
-    $$('#agsteps button').forEach(function (b) { b.addEventListener('click', function () {
-      var i = +b.getAttribute('data-i'), r = sec.getBoundingClientRect(), span = r.height - window.innerHeight;
-      window.scrollTo({ top: window.pageYOffset + r.top + ((i + 0.6) / n) * span, behavior: 'smooth' });
-    }); });
-    window.addEventListener('scroll', onScroll, { passive: true }); window.addEventListener('resize', onScroll); onScroll();
-    homeCleanups.push(function () { window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll); });
+    $$('#agsteps button').forEach(function (b) { b.addEventListener('click', function () { auto = false; show(+b.getAttribute('data-i')); }); });
+    phone.addEventListener('click', function () { auto = false; show((cur + 1) % n); });
+    show(0); clear(); hint.textContent = 'Tap a step, or watch it play';
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting && auto && timers.length === 0) show(cur < 0 ? 0 : cur); else if (!e.isIntersecting) clear(); }); }, { threshold: .45 });
+      io.observe(sec); homeCleanups.push(function () { io.disconnect(); clear(); });
+    }
   }
 
   // ---------- simple timeline ----------
