@@ -1908,12 +1908,38 @@ html.intro-on,html.intro-on body{overflow:hidden}
       if (sec.classList.contains('done')) return;
       var r = sec.getBoundingClientRect(), span = Math.max(1, r.height - window.innerHeight), p = -r.top / span;
       if (r.bottom <= 60) { finish(); return; }
+      if (locked) return;
       lastP = p;
       set(Math.max(0, Math.min(n - 1, Math.floor(Math.max(0, Math.min(.9999, p)) * n))));
     };
     $$('#tclist .tc-it').forEach(function (b) { b.addEventListener('click', function () { set(+b.getAttribute('data-i')); }); });
     $$('#tclist li').forEach(function (li) { li.addEventListener('mouseenter', function () { if (sec.classList.contains('done')) set(+li.getAttribute('data-i')); }); });
     set(0);
+    // one item per scroll gesture while the contents are pinned
+    var locked = false;
+    var pinned = function () { if (sec.classList.contains('done')) return false; var r = sec.getBoundingClientRect(); return r.top <= 62 && r.bottom >= window.innerHeight - 2; };
+    var goItem = function (i) {
+      var r = sec.getBoundingClientRect(), span = r.height - window.innerHeight;
+      locked = true; set(i);
+      window.scrollTo({ top: window.pageYOffset + r.top + ((i + 0.5) / n) * span, behavior: 'smooth' });
+      setTimeout(function () { locked = false; }, 650);
+    };
+    var step = function (dir, e) {
+      if (!pinned()) return false;
+      if ((dir > 0 && cur >= n - 1) || (dir < 0 && cur <= 0)) return false; // let the page continue past the ends
+      if (e) e.preventDefault();
+      if (!locked) goItem(cur + dir);
+      return true;
+    };
+    var onWheel = function (e) { if (Math.abs(e.deltaY) < 4) return; step(e.deltaY > 0 ? 1 : -1, e); };
+    var onKey = function (e) { var d = { ArrowDown: 1, PageDown: 1, ' ': 1, ArrowUp: -1, PageUp: -1 }[e.key]; if (d && !e.target.closest('input, textarea')) step(d, e); };
+    var ty = null;
+    var onTs = function (e) { ty = e.touches[0].clientY; };
+    var onTm = function (e) { if (ty === null || !pinned()) return; var dy = ty - e.touches[0].clientY, d = dy > 0 ? 1 : -1; if ((d > 0 && cur >= n - 1) || (d < 0 && cur <= 0)) return; e.preventDefault(); if (Math.abs(dy) > 36 && !locked) { goItem(cur + d); ty = null; } };
+    var onTe = function () { ty = null; };
+    window.addEventListener('wheel', onWheel, { passive: false }); window.addEventListener('keydown', onKey);
+    window.addEventListener('touchstart', onTs, { passive: true }); window.addEventListener('touchmove', onTm, { passive: false }); window.addEventListener('touchend', onTe);
+    homeCleanups.push(function () { window.removeEventListener('wheel', onWheel); window.removeEventListener('keydown', onKey); window.removeEventListener('touchstart', onTs); window.removeEventListener('touchmove', onTm); window.removeEventListener('touchend', onTe); });
     window.addEventListener('scroll', onScroll, { passive: true }); window.addEventListener('resize', onScroll); onScroll();
     homeCleanups.push(function () { window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll); });
   }
