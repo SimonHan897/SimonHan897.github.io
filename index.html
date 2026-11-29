@@ -1002,6 +1002,23 @@ body.home-mode{overflow-x:hidden}.pv{overflow-x:clip}
 @media (max-width:860px){.pv-plane{height:120px!important}}
 @media (max-width:860px) and (max-height:760px){.pv-docs{height:120px}.pv-plane{height:88px!important}}
 @media (min-width:861px) and (min-height:701px){.pv-docs{height:clamp(150px,calc(var(--H,420px) * .42),190px)}.pv-plane{height:clamp(100px,calc(var(--H,420px) * .28),140px)!important}}
+
+/* VFS capability tiles (3 x 2) */
+.pv-st6{grid-template-columns:repeat(3,1fr);gap:6px}
+.pv-st6 .st{padding:6px 9px}
+.pv-st6 .st b{font-size:clamp(14px,1.45vw,17px);white-space:nowrap}
+.pv-st6 .st span{font-size:9.5px;line-height:1.25}
+.pv-docs img{aspect-ratio:16/9;object-fit:cover}
+@media (min-width:861px) and (min-height:701px){.pv-docs{height:clamp(130px,calc(var(--H,420px) * .36),170px)}}
+@media (max-height:700px) and (min-width:861px){.pv-docs{height:112px}.pv-st6 .st span{font-size:9px}}
+@media (max-width:860px){.pv-docs{height:130px}}
+@media (max-width:860px) and (max-height:760px){.pv-docs{height:96px}}
+.pv-docs .d1{object-position:50% 45%;height:86%!important;max-width:82%!important}
+@media (min-width:861px) and (min-height:701px){.pv-docs{height:clamp(130px,calc(var(--H,420px) * .34),160px)}}
+
+.pv-st6{gap:5px}.pv-st6 .st{padding:5px 8px}
+@media (min-width:861px) and (min-height:701px){.pv-docs{height:clamp(120px,calc(var(--H,420px) * .31),148px)}}
+@media (max-height:700px) and (min-width:861px){.pv-docs{height:100px}}
 /* ===== opening animation (cleared for takeoff) ===== */
 html.intro-on,html.intro-on body{overflow:hidden}
 .opintro{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;background:var(--p-bg,#fff);cursor:pointer;transition:opacity .6s ease,visibility .6s;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
@@ -1942,7 +1959,7 @@ html.intro-on,html.intro-on body{overflow:hidden}
   }
   // ---------- Projects: scroll through the five projects (pinned, natural scrolling); after one pass it auto-plays ----------
   var PJ = [
-    { k: 'argus', s: 'ARGUS', shape: 'wide' }, { k: 'vex', s: 'VEX Robotics', shape: 'tall' }, { k: 'vfs', s: 'VFS battery bay', shape: 'wide' }, { k: 'believer', s: 'Believer', shape: 'wide' }, { k: 'ntrip', s: 'NTRIP setup', shape: 'card' }
+    { k: 'argus', s: 'ARGUS', shape: 'wide' }, { k: 'vex', s: 'VEX Robotics', shape: 'wide' }, { k: 'vfs', s: 'VFS battery bay', shape: 'wide' }, { k: 'believer', s: 'Believer', shape: 'wide' }, { k: 'ntrip', s: 'NTRIP setup', shape: 'wide' }
   ];
   function pjPreviews() {
     var g = function (cls, inner) { return '<div class="pv-g ' + (cls || '') + '">' + inner + '</div>'; };
@@ -1950,19 +1967,22 @@ html.intro-on,html.intro-on body{overflow:hidden}
     var stat = function (v, l) { return g('st', '<b>' + v + '</b><span>' + l + '</span>'); };
     var chips = function (a) { return '<div class="pv-chips">' + a.map(function (x, i) { return '<em' + (i === 0 ? ' class="on"' : '') + '>' + x + '</em>'; }).join('') + '</div>'; };
     var tbl = function (h1, h2, h3, rows) { return '<table class="pv-tb"><thead><tr><th>' + h1 + '</th><th>' + h2 + '</th><th>' + h3 + '</th></tr></thead><tbody>' + rows.map(function (r) { var ok = /^(Pass|Done|Submitted)$/.test(r[2]); return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td><td><span class="' + (ok ? 'ok' : 'mid') + '">' + r[2] + '</span></td></tr>'; }).join('') + '</tbody></table>'; };
-    var p = [];
+    var stack = function (a, tag) { return '<div class="pv-docs">' + ['d3', 'd2', 'd1'].map(function (c, i) { return '<img class="' + c + '" src="media/' + a[i][0] + '" alt="' + a[i][1] + '" loading="lazy">'; }).join('') + '<span class="pv-dtag">' + tag + '</span></div>'; };
+    var six = function (a) { return '<div class="pv-grid pv-st6">' + a.map(function (s) { return stat(s[0], s[1]); }).join('') + '</div>'; };    var p = [];
     p.push('<div class="pv">' + head('ARGUS · results in simulation', 'Target detection and autonomous flight') +
-      '<div class="pv-grid pv-st4">' + stat('98.2%', 'precision') + stat('91.1%', 'recall') + stat('3 / 3', 'flight tests passed') + stat('0.04 m', 'final error') + '</div>' +
-      chips(['ROS 2', 'ArduPilot SITL', 'pymavlink', 'Gazebo', 'Python']) + g('bar', '<b>Code on GitHub</b><span>3 repositories: vision, MAVLink control, ROS 2 demo</span>') + '</div>');
-    p.push('<div class="pv">' + head('VEX Robotics', 'Five seasons of competition') +
-      [['Think Award', '2025 World Championship'], ['Top 1%', 'global Skills ranking'], ['3 ×', 'Worlds qualifications'], ['Amaze Award', '2026 VEX U Slam & Jam']].map(function (r) { return g('row2', '<b>' + r[0] + '</b><span>' + r[1] + '</span>'); }).join('') +
-      chips(['12 lb robot', '8 motors', 'Pneumatic shifting', 'PROS / C++']) + '</div>');
-    p.push('<div class="pv">' + head('VFS \u00b7 Spring 2026', 'Battery bay for a VTOL aircraft') +
-      '<div class="pv-docs" aria-label="Pages from my CDR report"><img class="d3" src="media/pj-vfs-r3.jpg" alt="CDR slide: current battery bay design in CAD" loading="lazy"><img class="d2" src="media/pj-vfs-r2.jpg" alt="CDR slide: component requirements and results" loading="lazy"><img class="d1" src="media/pj-vfs-r1.jpg" alt="CDR slide: MATLAB Venturi inlet sizing plot" loading="lazy"><span class="pv-dtag">From my CDR report \u00b7 15 slides</span></div>' +
-      '<div class="pv-grid pv-st3">' + stat('4 / 4', 'testable requirements pass') + stat('2', 'MATLAB models: heat and airflow') + stat('16', 'battery packs, 888 Wh each') + '</div></div>');
+      stack([['pj-argus-2.jpg', 'Detector results chart: precision, recall and false positives'], ['pj-argus-3.jpg', 'Search track and target localisation plot'], ['pj-argus-1.jpg', 'Simulated camera view with the target locked']], 'ROS 2 + ArduPilot SITL + Gazebo') +
+      six([['98.2%', 'detector precision'], ['91.1%', 'detector recall'], ['3 / 3', 'simulated flight tests passed'], ['0.04 m', 'final target error'], ['2 / 2', 'failsafes pass: fence and low battery'], ['3', 'code repositories on GitHub']]) + '</div>');
+    p.push('<div class="pv">' + head('VEX Robotics · 2023 to now', 'Competition robots, designed and coded') +
+      stack([['pj-vex-2.jpg', 'Amaze Award trophy, Slam & Jam'], ['pj-vex-3.jpg', 'The team at a VEX event'], ['pj-vex-1.jpg', 'Our robot on the competition field']], 'Mechanical design + PROS / C++') +
+      six([['Top 1%', 'global Skills ranking'], ['3×', 'Worlds qualifications'], ['Think', 'Award, 2025 World Championship'], ['Amaze', 'Award, 2026 VEX U'], ['8 motors', 'in a 12 lb robot'], ['Pneumatic', 'shifting mechanism']]) + '</div>');    p.push('<div class="pv">' + head('VFS \u00b7 Spring 2026', 'Battery bay for a VTOL aircraft') +
+      '<div class="pv-docs" aria-label="Pages from my CDR report"><img class="d3" src="media/pj-vfs-r1.jpg" alt="CDR slide: MATLAB Venturi inlet sizing plot" loading="lazy"><img class="d2" src="media/pj-vfs-r2.jpg" alt="CDR slide: component requirements and results" loading="lazy"><img class="d1" src="media/pj-vfs-bay.jpg" alt="CDR render: inner layout of the battery packs around the avionics" loading="lazy"><span class="pv-dtag">From my CDR report \u00b7 15 slides</span></div>' +
+      '<div class="pv-grid pv-st6">' + stat('16 \u00d7 888 Wh', 'battery packs') + stat('\u22642 mL', 'water in a wet landing') + stat('\u22642 mm', 'battery movement at 4G') + stat('<10 min', '2-person battery swap') + stat('55%', 'smaller cooling inlet with a Venturi') + stat('70 \u00b0C', '20-min heat case modelled in MATLAB') + '</div></div>');
     p.push('<div class="pv pv-bel">' + head('Believer \u00b7 AT 209', 'Document. Build. Get it approved.') +
       '<img class="pv-plane" src="media/pj-believer-plane.jpg" alt="The Believer fixed-wing UAS" loading="lazy">' +
-      '<div class="pv-3">' + [['pj-bel-doc.jpg', 'Wiring diagram', 'Document', 'Wiring diagram, M&Q log, BOM'], ['pj-bel-build.jpg', 'Soldering a connector', 'Build', 'Soldered and assembled every part'], ['pj-bel-waiver.jpg', 'Operating area from the waiver', 'Regulate', '600 ft AGL waiver and full CONOPS, submitted']].map(function (c) { return '<div class="pv-c3"><img src="media/' + c[0] + '" alt="' + c[1] + '" loading="lazy"><b>' + c[2] + '</b><span>' + c[3] + '</span></div>'; }).join('') + '</div></div>');    p.push('<div class="pv pv-ct">' + g('ct', '<div class="fix"><b>RTK FIX</b><span>centimetre-level</span></div><div><p class="pv-k">NTRIP · Spring 2026</p><h5 class="pv-h">DJI M300 RTK on InCORS</h5><dl><dt>Mountpoints</dt><dd>VRS · iMAX · MAX · NEAR</dd><dt>Mission</dt><dd>1,897 images · 2.63 cm/px</dd><dt>Altitude</dt><dd>200 ft · 85% overlap</dd></dl></div>') + '</div>');
+      '<div class="pv-3">' + [['pj-bel-doc.jpg', 'Wiring diagram', 'Document', 'Wiring diagram, M&Q log, BOM'], ['pj-bel-build.jpg', 'Soldering a connector', 'Build', 'Soldered and assembled every part'], ['pj-bel-waiver.jpg', 'Operating area from the waiver', 'Regulate', '600 ft AGL waiver and full CONOPS, submitted']].map(function (c) { return '<div class="pv-c3"><img src="media/' + c[0] + '" alt="' + c[1] + '" loading="lazy"><b>' + c[2] + '</b><span>' + c[3] + '</span></div>'; }).join('') + '</div></div>');
+    p.push('<div class="pv">' + head('NTRIP · Spring 2026', 'Centimetre positioning for a DJI M300 RTK') +
+      stack([['pj-ntrip-1.jpg', 'DJI M300 RTK on the landing pad'], ['pj-ntrip-3.jpg', 'Mapping mission planned over the field'], ['pj-ntrip-2.jpg', 'RTK status: connected, FIX on InCORS']], 'InCORS network RTK, no base station') +
+      six([['cm-level', 'positioning through NTRIP'], ['4', 'mountpoints compared: VRS, iMAX, MAX, NEAR'], ['1,897', 'images in one 19-min mission'], ['2.63 cm', 'per pixel on the ground'], ['200 ft', 'altitude at 85% overlap'], ['LAANC', 'authorized flights with hazard review']]) + '</div>');
     return p;
   }
   function projScrollHtml() {
