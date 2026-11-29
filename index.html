@@ -973,6 +973,35 @@ body.home-mode{overflow-x:hidden}.pv{overflow-x:clip}
 @media (max-height:700px) and (min-width:861px){.pv-img.sm{display:none}}@media (max-width:860px){.pv-img.sm img{height:92px}}
 
 @media (max-width:860px) and (max-height:760px){.pv-img.sm{display:none}}
+
+/* VFS: stacked report pages; Believer: aircraft + three proof cards */
+.pv-docs{position:relative;height:clamp(150px,calc(var(--H,420px) * .5),230px);margin:2px 0 12px}
+.pv-docs img{position:absolute;width:76%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;background:#fff;border:1px solid #dfe3e8;box-shadow:0 14px 28px -16px rgba(15,30,60,.55);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.pv-docs .d3{left:0;top:0;transform:rotate(-5deg)}
+.pv-docs .d2{right:0;top:4%;transform:rotate(4deg)}
+.pv-docs .d1{left:12%;bottom:0;transform:rotate(-1deg);z-index:2}
+.tc-frame:hover .pv-docs .d3{transform:rotate(-8deg) translate(-6px,-4px)}.tc-frame:hover .pv-docs .d2{transform:rotate(7deg) translate(6px,-4px)}
+.pv-dtag{position:absolute;right:4px;bottom:-6px;z-index:3;padding:4px 10px;border-radius:999px;font-size:10px;font-weight:700;color:#fff;background:#1f3a5f}
+.pv-st3{grid-template-columns:repeat(3,1fr)}.pv-st3 .st b{font-size:clamp(16px,1.7vw,20px)}.pv-st3 .st span{font-size:10px}
+.pv-plane{display:block;width:auto;max-width:78%;height:clamp(90px,calc(var(--H,420px) * .3),150px);margin:-6px auto 8px;object-fit:contain;mix-blend-mode:multiply}
+.pv-3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pv-c3{padding:6px;border-radius:12px;background:rgba(255,255,255,.86);border:1px solid #e3e6ea;box-shadow:0 8px 18px -14px rgba(15,30,60,.45);min-width:0}
+.pv-c3 img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:8px;border:1px solid #eef0f3;margin-bottom:5px}
+.pv-c3 b{display:block;font-size:9.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#9c7a45}
+.pv-c3 span{display:block;font-size:10.5px;line-height:1.3;color:#3b424b}
+@media (max-height:700px) and (min-width:861px){.pv-docs{height:150px}.pv-st3 .st span{display:none}.pv-plane{height:80px}.pv-c3 span{display:none}}
+@media (max-width:860px){.pv-docs{height:150px}.pv-plane{height:96px}}
+@media (max-width:860px) and (max-height:760px){.pv-docs{height:118px}.pv-plane{height:70px}.pv-c3 span{display:none}}
+@media (prefers-reduced-motion:reduce){.pv-docs img{transition:none}}
+/* fixes: pages sized by height so they never spill; bigger aircraft; proof text always visible */
+.pv-docs img{width:auto!important;height:78%;max-width:78%}
+.pv-docs .d1{left:50%!important;transform:translateX(-50%) rotate(-1deg)!important}
+.pv-plane{height:clamp(110px,calc(var(--H,420px) * .36),170px)!important;max-width:100%;margin:0 auto 10px}
+.pv-c3 span{display:block!important}
+@media (max-height:700px) and (min-width:861px){.pv-docs{height:130px}.pv-st3 .st span{display:block}.pv-plane{height:96px!important}}
+@media (max-width:860px){.pv-plane{height:120px!important}}
+@media (max-width:860px) and (max-height:760px){.pv-docs{height:120px}.pv-plane{height:88px!important}}
+@media (min-width:861px) and (min-height:701px){.pv-docs{height:clamp(150px,calc(var(--H,420px) * .42),190px)}.pv-plane{height:clamp(100px,calc(var(--H,420px) * .28),140px)!important}}
 /* ===== opening animation (cleared for takeoff) ===== */
 html.intro-on,html.intro-on body{overflow:hidden}
 .opintro{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;background:var(--p-bg,#fff);cursor:pointer;transition:opacity .6s ease,visibility .6s;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
@@ -1928,13 +1957,12 @@ html.intro-on,html.intro-on body{overflow:hidden}
     p.push('<div class="pv">' + head('VEX Robotics', 'Five seasons of competition') +
       [['Think Award', '2025 World Championship'], ['Top 1%', 'global Skills ranking'], ['3 ×', 'Worlds qualifications'], ['Amaze Award', '2026 VEX U Slam & Jam']].map(function (r) { return g('row2', '<b>' + r[0] + '</b><span>' + r[1] + '</span>'); }).join('') +
       chips(['12 lb robot', '8 motors', 'Pneumatic shifting', 'PROS / C++']) + '</div>');
-    p.push('<div class="pv">' + head('VFS · Spring 2026', 'Battery bay for a VTOL aircraft') +
-      '<figure class="pv-img sm"><img src="media/pj-vfs-bay.jpg" alt="CDR render of the battery bay: batteries arranged around the central avionics" loading="lazy"><figcaption>CDR render · 16 × 888 Wh packs around the avionics</figcaption></figure>' +
-      tbl('Requirement', 'Target', 'Result', [['Waterproof', '≤2 mL water in a wet landing', 'Pass'], ['Battery swap', '2 people, under 10 min', 'Pass'], ['Retention', '≤2 mm movement at 4G', 'Pass'], ['Airflow', 'Flaps 99%+ reliable', 'Pass'], ['Thermal', '50 °C ±5, MATLAB model', 'Analysed']]) + '</div>');
-    p.push('<div class="pv">' + head('Believer · AT 209', 'A fixed-wing UAS, built and documented') +
-      '<figure class="pv-img sm"><img src="media/pj-believer.jpg" alt="The Believer fixed-wing UAS on the bench with both wings fitted" loading="lazy"><figcaption>Assembly · wings fitted to the fuselage</figcaption></figure>' +
-      tbl('My work', 'What', 'Status', [['Build', 'Soldered and assembled every part', 'Done'], ['Wiring', 'Full wiring diagram', 'Done'], ['CONOPS', 'Full concept of operations', 'Done'], ['Waiver', 'Altitude waiver, 600 ft AGL', 'Submitted'], ['Records', 'M&Q log, BOM, telemetry', 'Done']]) + '</div>');
-    p.push('<div class="pv pv-ct">' + g('ct', '<div class="fix"><b>RTK FIX</b><span>centimetre-level</span></div><div><p class="pv-k">NTRIP · Spring 2026</p><h5 class="pv-h">DJI M300 RTK on InCORS</h5><dl><dt>Mountpoints</dt><dd>VRS · iMAX · MAX · NEAR</dd><dt>Mission</dt><dd>1,897 images · 2.63 cm/px</dd><dt>Altitude</dt><dd>200 ft · 85% overlap</dd></dl></div>') + '</div>');
+    p.push('<div class="pv">' + head('VFS \u00b7 Spring 2026', 'Battery bay for a VTOL aircraft') +
+      '<div class="pv-docs" aria-label="Pages from my CDR report"><img class="d3" src="media/pj-vfs-r3.jpg" alt="CDR slide: current battery bay design in CAD" loading="lazy"><img class="d2" src="media/pj-vfs-r2.jpg" alt="CDR slide: component requirements and results" loading="lazy"><img class="d1" src="media/pj-vfs-r1.jpg" alt="CDR slide: MATLAB Venturi inlet sizing plot" loading="lazy"><span class="pv-dtag">From my CDR report \u00b7 15 slides</span></div>' +
+      '<div class="pv-grid pv-st3">' + stat('4 / 4', 'testable requirements pass') + stat('2', 'MATLAB models: heat and airflow') + stat('16', 'battery packs, 888 Wh each') + '</div></div>');
+    p.push('<div class="pv pv-bel">' + head('Believer \u00b7 AT 209', 'Document. Build. Get it approved.') +
+      '<img class="pv-plane" src="media/pj-believer-plane.jpg" alt="The Believer fixed-wing UAS" loading="lazy">' +
+      '<div class="pv-3">' + [['pj-bel-doc.jpg', 'Wiring diagram', 'Document', 'Wiring diagram, M&Q log, BOM'], ['pj-bel-build.jpg', 'Soldering a connector', 'Build', 'Soldered and assembled every part'], ['pj-bel-waiver.jpg', 'Operating area from the waiver', 'Regulate', '600 ft AGL waiver and full CONOPS, submitted']].map(function (c) { return '<div class="pv-c3"><img src="media/' + c[0] + '" alt="' + c[1] + '" loading="lazy"><b>' + c[2] + '</b><span>' + c[3] + '</span></div>'; }).join('') + '</div></div>');    p.push('<div class="pv pv-ct">' + g('ct', '<div class="fix"><b>RTK FIX</b><span>centimetre-level</span></div><div><p class="pv-k">NTRIP · Spring 2026</p><h5 class="pv-h">DJI M300 RTK on InCORS</h5><dl><dt>Mountpoints</dt><dd>VRS · iMAX · MAX · NEAR</dd><dt>Mission</dt><dd>1,897 images · 2.63 cm/px</dd><dt>Altitude</dt><dd>200 ft · 85% overlap</dd></dl></div>') + '</div>');
     return p;
   }
   function projScrollHtml() {
