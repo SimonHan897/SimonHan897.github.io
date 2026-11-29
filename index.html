@@ -1909,42 +1909,44 @@ html.intro-on,html.intro-on body{overflow:hidden}
       if (r.bottom < vh - 2 && r.bottom > HEAD) return 'after';
       return 'off';
     };
-    // one decision per gesture; returns true when the gesture was handled here
-    var gesture = function (dir) {
-      var z = zone();
-      if (z === 'before' && dir > 0) { goItem(0); return true; }
-      if (z === 'in') {
-        if (dir > 0 && cur >= n - 1) { landNext(); return true; }
-        if (dir < 0 && cur <= 0) return false;
-        goItem(Math.max(0, Math.min(n - 1, cur + dir))); return true;
-      }
-      if (z === 'after' && dir < 0) { goItem(n - 1); return true; }
-      return false;
-    };
+    // the reader scrolls natively; we only (1) step one item per gesture while pinned and
+    // (2) brake leftover momentum at the edges, so nothing overshoots and nothing drags the page
+    var lastWheel = 0, stream = null, headingOut = false;
     var onWheel = function (e) {
-      var now = Date.now();
+      var now = Date.now(), d = e.deltaY > 0 ? 1 : -1;
+      if (now - lastWheel > 160) stream = { start: zone(), handled: false, brake: false, leaving: false };
+      lastWheel = now;
       if (now < absorbUntil) { e.preventDefault(); absorbUntil = Math.max(absorbUntil, now + 160); return; }
       if (Math.abs(e.deltaY) < 2) return;
-      if (gesture(e.deltaY > 0 ? 1 : -1)) e.preventDefault();
+      if (stream.brake) { e.preventDefault(); return; }
+      var z = zone();
+      if (z === 'in') {
+        if (stream.start !== 'in' && !stream.leaving) { stream.brake = true; e.preventDefault(); onScroll(); return; } // just arrived: stop here
+        if (d > 0 && cur >= n - 1) { stream.leaving = true; headingOut = true; return; }                        // leave downward naturally
+        if (d < 0 && cur <= 0) { stream.leaving = true; return; }                                               // leave upward naturally
+        e.preventDefault();
+        if (!stream.handled) { stream.handled = true; goItem(Math.max(0, Math.min(n - 1, cur + d))); }
+        return;
+      }
+      if (headingOut && d > 0) { var nx = sec.nextElementSibling; if (nx && nx.getBoundingClientRect().top <= HEAD + 2) { headingOut = false; stream.brake = true; e.preventDefault(); } }
+      if (d < 0) headingOut = false;
     };
     var onKey = function (e) {
       var d = { ArrowDown: 1, PageDown: 1, ' ': 1, ArrowUp: -1, PageUp: -1 }[e.key];
       if (!d || (e.target.closest && e.target.closest('input, textarea, select'))) return;
-      if (Date.now() < absorbUntil) { e.preventDefault(); return; }
-      if (gesture(d)) e.preventDefault();
+      if (zone() !== 'in' || (d > 0 && cur >= n - 1) || (d < 0 && cur <= 0)) return;
+      e.preventDefault(); if (Date.now() >= absorbUntil) goItem(cur + d);
     };
     var ty = null, used = false;
     var onTs = function (e) { ty = e.touches[0].clientY; used = false; };
     var onTm = function (e) {
-      if (ty === null) return;
-      var dy = ty - e.touches[0].clientY, d = dy > 0 ? 1 : -1, z = zone();
-      var ours = (z === 'before' && d > 0) || (z === 'in' && !(d < 0 && cur <= 0)) || (z === 'after' && d < 0) || Date.now() < absorbUntil;
-      if (!ours) return;
+      if (ty === null || zone() !== 'in') return;
+      var dy = ty - e.touches[0].clientY, d = dy > 0 ? 1 : -1;
+      if ((d > 0 && cur >= n - 1) || (d < 0 && cur <= 0)) return;
       e.preventDefault();
-      if (!used && Math.abs(dy) > 30 && Date.now() >= absorbUntil) { used = true; gesture(d); }
+      if (!used && Math.abs(dy) > 30 && Date.now() >= absorbUntil) { used = true; goItem(cur + d); }
     };
-    var onTe = function () { ty = null; };
-    var onScroll = function () {
+    var onTe = function () { ty = null; };    var onScroll = function () {
       var r = sec.getBoundingClientRect();
       if (sec.classList.contains('done')) return;
       if (r.bottom <= HEAD) { finish(); return; }
