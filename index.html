@@ -898,6 +898,7 @@ body.home-mode{overflow-x:hidden}.pv{overflow-x:clip}
 .tc-it{padding-top:clamp(5px,1.1vh,9px);padding-bottom:clamp(5px,1.1vh,9px)}
 @media (max-height:820px){.tc h2{font-size:clamp(24px,2.6vw,34px)}.tc .kick{margin-bottom:4px}.tc-list .tt b{font-size:17px}.tc-list li.on p{max-height:40px;margin-bottom:6px}.tc-list p{font-size:13px}.tc-dev{--H:min(440px,calc(100vh - 200px))}}
 @media (max-height:700px){.tc-list .tt small{display:none}.tc-list li.on .tt small{display:block}.tc-list li.on p{display:none}.tc-dev .ag-hint{display:none}.tc-dev{--H:calc(100vh - 150px)}}
+:root:has(body.home-mode){scroll-snap-type:none}
 /* ===== opening animation (cleared for takeoff) ===== */
 html.intro-on,html.intro-on body{overflow:hidden}
 .opintro{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;background:var(--p-bg,#fff);cursor:pointer;transition:opacity .6s ease,visibility .6s;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
@@ -1877,6 +1878,7 @@ html.intro-on,html.intro-on body{overflow:hidden}
   function initToc() {
     var sec = $('#s-toc'); if (!sec) return;
     var frame = $('#tcframe'), n = TOC.length, cur = -1, hint = $('#tchint'), cta = $('#tccta');
+    var HEAD = 60, absorbUntil = 0, moving = false;
     var set = function (i) {
       if (i === cur) return; cur = i;
       frame.setAttribute('data-shape', TOC[i].shape); frame.setAttribute('href', '#' + TOC[i].id);
@@ -1885,67 +1887,82 @@ html.intro-on,html.intro-on body{overflow:hidden}
       cta.innerHTML = 'Open ' + esc(TOC[i].t) + ' &#8250;';
       hint.textContent = (i + 1) + ' / ' + n + ' · click the preview to open it';
     };
-    // after one full pass, stop pinning so scrolling is normal (keeps the reader's place on screen)
-    // land softly on ARGUS when the reader scrolls out of the contents (absorbs leftover wheel/trackpad momentum)
-    var jumpAt = 0, lastP = 0, exitP = 0, wasPinned = false;
-    document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('a[href^="#"]')) jumpAt = Date.now(); }, true);
-    var land = function () {
-      var ag = document.getElementById('s-argus'); if (!ag) return;
-      var stop = function (e) { e.preventDefault(); };
-      var keys = function (e) { if (['ArrowDown', 'PageDown', ' ', 'Spacebar', 'End'].indexOf(e.key) >= 0) e.preventDefault(); };
-      window.addEventListener('wheel', stop, { passive: false }); window.addEventListener('touchmove', stop, { passive: false }); window.addEventListener('keydown', keys);
-      window.scrollTo({ top: ag.getBoundingClientRect().top + window.pageYOffset - 60, behavior: 'smooth' });
-      setTimeout(function () { window.removeEventListener('wheel', stop); window.removeEventListener('touchmove', stop); window.removeEventListener('keydown', keys); }, 650);
-    };
+    var abs = function () { return sec.getBoundingClientRect().top + window.pageYOffset; };
+    var span = function () { return sec.offsetHeight - window.innerHeight; };
+    var itemY = function (i) { return abs() - HEAD + ((i + 0.5) / n) * span(); };
+    // glide exactly to a position, then soak up leftover momentum until the input actually stops
+    var glide = function (y) { moving = true; absorbUntil = Date.now() + 700; window.scrollTo({ top: y, behavior: 'smooth' }); setTimeout(function () { moving = false; }, 650); };
+    var goItem = function (i) { set(i); glide(itemY(i)); };
+    var landNext = function () { var nx = sec.nextElementSibling; if (nx) glide(nx.getBoundingClientRect().top + window.pageYOffset - HEAD); };
+    // after one full pass the contents become a normal section (no pinning) without moving what is on screen
     var finish = function () {
       if (sec.classList.contains('done')) return;
       var ref = sec.nextElementSibling, refTop = ref ? ref.getBoundingClientRect().top : 0;
       sec.classList.add('done');
-
       if (ref && refTop < window.innerHeight) { var d = ref.getBoundingClientRect().top - refTop; if (Math.abs(d) > 1) window.scrollBy(0, d); }
     };
-    var onScroll = function () {
-      if (sec.classList.contains('done')) return;
-      var r = sec.getBoundingClientRect(), span = Math.max(1, r.height - window.innerHeight), p = -r.top / span;
-      if (r.bottom <= 60) { finish(); return; }
-      if (locked) return;
-      // entering the pinned contents: settle on the first item (from above) or the last item (from below)
-      var vh = window.innerHeight, nowPinned = r.top <= 62 && r.bottom >= vh - 2;
-      if (nowPinned && !wasPinned && typeof goItem === 'function') { wasPinned = true; goItem(r.top > -span / 2 ? 0 : n - 1, 900); return; }
-      wasPinned = nowPinned;
-      lastP = p;
-      set(Math.max(0, Math.min(n - 1, Math.floor(Math.max(0, Math.min(.9999, p)) * n))));
+    var zone = function () {
+      if (sec.classList.contains('done')) return 'off';
+      var r = sec.getBoundingClientRect(), vh = window.innerHeight;
+      if (r.top > HEAD + 2 && r.top < vh * 0.92) return 'before';
+      if (r.top <= HEAD + 2 && r.bottom >= vh - 2) return 'in';
+      if (r.bottom < vh - 2 && r.bottom > HEAD) return 'after';
+      return 'off';
     };
-    $$('#tclist .tc-it').forEach(function (b) { b.addEventListener('click', function () { set(+b.getAttribute('data-i')); }); });
+    // one decision per gesture; returns true when the gesture was handled here
+    var gesture = function (dir) {
+      var z = zone();
+      if (z === 'before' && dir > 0) { goItem(0); return true; }
+      if (z === 'in') {
+        if (dir > 0 && cur >= n - 1) { landNext(); return true; }
+        if (dir < 0 && cur <= 0) return false;
+        goItem(Math.max(0, Math.min(n - 1, cur + dir))); return true;
+      }
+      if (z === 'after' && dir < 0) { goItem(n - 1); return true; }
+      return false;
+    };
+    var onWheel = function (e) {
+      var now = Date.now();
+      if (now < absorbUntil) { e.preventDefault(); absorbUntil = Math.max(absorbUntil, now + 160); return; }
+      if (Math.abs(e.deltaY) < 2) return;
+      if (gesture(e.deltaY > 0 ? 1 : -1)) e.preventDefault();
+    };
+    var onKey = function (e) {
+      var d = { ArrowDown: 1, PageDown: 1, ' ': 1, ArrowUp: -1, PageUp: -1 }[e.key];
+      if (!d || (e.target.closest && e.target.closest('input, textarea, select'))) return;
+      if (Date.now() < absorbUntil) { e.preventDefault(); return; }
+      if (gesture(d)) e.preventDefault();
+    };
+    var ty = null, used = false;
+    var onTs = function (e) { ty = e.touches[0].clientY; used = false; };
+    var onTm = function (e) {
+      if (ty === null) return;
+      var dy = ty - e.touches[0].clientY, d = dy > 0 ? 1 : -1, z = zone();
+      var ours = (z === 'before' && d > 0) || (z === 'in' && !(d < 0 && cur <= 0)) || (z === 'after' && d < 0) || Date.now() < absorbUntil;
+      if (!ours) return;
+      e.preventDefault();
+      if (!used && Math.abs(dy) > 30 && Date.now() >= absorbUntil) { used = true; gesture(d); }
+    };
+    var onTe = function () { ty = null; };
+    var onScroll = function () {
+      var r = sec.getBoundingClientRect();
+      if (sec.classList.contains('done')) return;
+      if (r.bottom <= HEAD) { finish(); return; }
+      if (moving) return;
+      var p = -r.top / Math.max(1, span());
+      if (r.top <= HEAD + 2) set(Math.max(0, Math.min(n - 1, Math.floor(Math.max(0, Math.min(.9999, p)) * n))));
+    };
+    $$('#tclist .tc-it').forEach(function (b) { b.addEventListener('click', function () { var i = +b.getAttribute('data-i'); if (zone() === 'in') goItem(i); else set(i); }); });
     $$('#tclist li').forEach(function (li) { li.addEventListener('mouseenter', function () { if (sec.classList.contains('done')) set(+li.getAttribute('data-i')); }); });
     set(0);
-    // one item per scroll gesture while the contents are pinned
-    var locked = false;
-    var pinned = function () { if (sec.classList.contains('done')) return false; var r = sec.getBoundingClientRect(); return r.top <= 62 && r.bottom >= window.innerHeight - 2; };
-    var goItem = function (i, hold) {
-      var r = sec.getBoundingClientRect(), span = r.height - window.innerHeight;
-      locked = true; set(i);
-      window.scrollTo({ top: window.pageYOffset + r.top + ((i + 0.5) / n) * span, behavior: 'smooth' });
-      setTimeout(function () { locked = false; }, hold || 650);
-    };
-    var step = function (dir, e) {
-      if (!pinned()) return false;
-      if ((dir > 0 && cur >= n - 1) || (dir < 0 && cur <= 0)) return false; // let the page continue past the ends
-      if (e) e.preventDefault();
-      if (!locked) goItem(cur + dir);
-      return true;
-    };
-    var onWheel = function (e) { if (Math.abs(e.deltaY) < 4) return; step(e.deltaY > 0 ? 1 : -1, e); };
-    var onKey = function (e) { var d = { ArrowDown: 1, PageDown: 1, ' ': 1, ArrowUp: -1, PageUp: -1 }[e.key]; if (d && !e.target.closest('input, textarea')) step(d, e); };
-    var ty = null;
-    var onTs = function (e) { ty = e.touches[0].clientY; };
-    var onTm = function (e) { if (ty === null || !pinned()) return; var dy = ty - e.touches[0].clientY, d = dy > 0 ? 1 : -1; if ((d > 0 && cur >= n - 1) || (d < 0 && cur <= 0)) return; e.preventDefault(); if (Math.abs(dy) > 36 && !locked) { goItem(cur + d); ty = null; } };
-    var onTe = function () { ty = null; };
     window.addEventListener('wheel', onWheel, { passive: false }); window.addEventListener('keydown', onKey);
     window.addEventListener('touchstart', onTs, { passive: true }); window.addEventListener('touchmove', onTm, { passive: false }); window.addEventListener('touchend', onTe);
-    homeCleanups.push(function () { window.removeEventListener('wheel', onWheel); window.removeEventListener('keydown', onKey); window.removeEventListener('touchstart', onTs); window.removeEventListener('touchmove', onTm); window.removeEventListener('touchend', onTe); });
     window.addEventListener('scroll', onScroll, { passive: true }); window.addEventListener('resize', onScroll); onScroll();
-    homeCleanups.push(function () { window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll); });
+    homeCleanups.push(function () {
+      window.removeEventListener('wheel', onWheel); window.removeEventListener('keydown', onKey);
+      window.removeEventListener('touchstart', onTs); window.removeEventListener('touchmove', onTm); window.removeEventListener('touchend', onTe);
+      window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll);
+    });
   }
   // ---------- opening animation: "Cleared for takeoff" (once per visit, skippable) ----------
   (function () {
