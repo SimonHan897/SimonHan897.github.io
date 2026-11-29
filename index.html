@@ -899,11 +899,9 @@ body.home-mode{overflow-x:hidden}.pv{overflow-x:clip}
 @media (max-height:820px){.tc h2{font-size:clamp(24px,2.6vw,34px)}.tc .kick{margin-bottom:4px}.tc-list .tt b{font-size:17px}.tc-list li.on p{max-height:40px;margin-bottom:6px}.tc-list p{font-size:13px}.tc-dev{--H:min(440px,calc(100vh - 200px))}}
 @media (max-height:700px){.tc-list .tt small{display:none}.tc-list li.on .tt small{display:block}.tc-list li.on p{display:none}.tc-dev .ag-hint{display:none}.tc-dev{--H:calc(100vh - 150px)}}
 :root:has(body.home-mode){scroll-snap-type:none}
-/* contents: a normal one-screen section (no pinning) that auto-plays */
-.tc{height:auto!important}
-.tc-pin{position:relative!important;top:0!important;height:auto!important;padding:clamp(56px,7vw,88px) 0!important;align-items:center!important}
-.tc-dev{--H:min(470px,70vh)}
-@media (max-width:860px){.tc-pin{padding:40px 0!important}.tc-dev{--H:min(300px,40vh)}}
+/* pinned contents (scroll effect) until one pass, then a normal auto-playing section */
+.tc.done{height:auto}
+.tc.done .tc-pin{position:relative;top:0;height:auto;padding:clamp(48px,6vw,80px) 0;align-items:center}
 /* ===== opening animation (cleared for takeoff) ===== */
 html.intro-on,html.intro-on body{overflow:hidden}
 .opintro{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;background:var(--p-bg,#fff);cursor:pointer;transition:opacity .6s ease,visibility .6s;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
@@ -1881,31 +1879,54 @@ html.intro-on,html.intro-on body{overflow:hidden}
       '</div></div></section>';
   }
   function initToc() {
-    // auto-plays through the six items like the ARGUS phone; hovering pauses; no scroll effects
+    // 1) scroll effect: while pinned, scrolling moves through the items (natural scrolling, nothing forced)
+    // 2) hovering an item shows it
+    // 3) once scrolled past, it becomes a normal section that auto-plays and pauses on hover (like ARGUS)
     var sec = $('#s-toc'); if (!sec) return;
-    var frame = $('#tcframe'), n = TOC.length, cur = -1, hint = $('#tchint'), cta = $('#tccta');
+    var frame = $('#tcframe'), n = TOC.length, cur = -1, hint = $('#tchint'), cta = $('#tccta'), HEAD = 60;
     var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var timer = null, visible = false, paused = false;
+    var timer = null, visible = false, paused = false, hovering = false;
     var set = function (i) {
       if (i === cur) return; cur = i;
       frame.setAttribute('data-shape', TOC[i].shape); frame.setAttribute('href', '#' + TOC[i].id);
       $$('.tc-pane', frame).forEach(function (p, k) { p.classList.toggle('on', k === i); });
       $$('#tclist li').forEach(function (li, k) { li.classList.toggle('on', k === i); li.classList.toggle('past', k < i); });
       cta.innerHTML = 'Open ' + esc(TOC[i].t) + ' &#8250;';
+      hint.textContent = (i + 1) + ' / ' + n + (sec.classList.contains('done') ? ' · hover to pause' : ' · keep scrolling');
     };
+    var done = function () { return sec.classList.contains('done'); };
     var stop = function () { clearTimeout(timer); timer = null; };
-    var tick = function () { stop(); if (reduce || paused || !visible) return; timer = setTimeout(function () { set((cur + 1) % n); hint.textContent = (cur + 1) + ' / ' + n + ' · hover to pause'; tick(); }, 2400); };
+    var tick = function () { stop(); if (!done() || reduce || paused || !visible) return; timer = setTimeout(function () { set((cur + 1) % n); tick(); }, 2400); };
+    var finish = function () {
+      if (done()) return;
+      var ref = sec.nextElementSibling, refTop = ref ? ref.getBoundingClientRect().top : 0;
+      sec.classList.add('done');
+      if (ref && refTop < window.innerHeight) { var d = ref.getBoundingClientRect().top - refTop; if (Math.abs(d) > 1) window.scrollBy(0, d); }
+      tick();
+    };
+    var onScroll = function () {
+      if (done()) return;
+      var r = sec.getBoundingClientRect();
+      if (r.bottom <= HEAD) { finish(); return; }
+      if (hovering) return;
+      var span = Math.max(1, r.height - window.innerHeight), p = -r.top / span;
+      set(Math.max(0, Math.min(n - 1, Math.floor(Math.max(0, Math.min(.9999, p)) * n))));
+    };
+    window.addEventListener('wheel', function () { hovering = false; }, { passive: true });
+    $$('#tclist li').forEach(function (li) { li.addEventListener('mouseenter', function () { hovering = true; set(+li.getAttribute('data-i')); }); });
+    $('#tclist').addEventListener('mouseleave', function () { hovering = false; if (!done()) onScroll(); });
     [$('#tclist'), frame].forEach(function (el) {
-      el.addEventListener('mouseenter', function () { paused = true; stop(); hint.textContent = 'Paused · click to open'; });
-      el.addEventListener('mouseleave', function () { paused = false; hint.textContent = (cur + 1) + ' / ' + n + ' · hover to pause'; tick(); });
+      el.addEventListener('mouseenter', function () { paused = true; stop(); if (done()) hint.textContent = 'Paused · click to open'; });
+      el.addEventListener('mouseleave', function () { paused = false; if (done()) { hint.textContent = (cur + 1) + ' / ' + n + ' · hover to pause'; tick(); } });
     });
-    $$('#tclist li').forEach(function (li) { li.addEventListener('mouseenter', function () { set(+li.getAttribute('data-i')); }); });
-    $$('#tclist .tc-it').forEach(function (b) { b.addEventListener('click', function () { set(+b.getAttribute('data-i')); }); b.addEventListener('focus', function () { paused = true; stop(); set(+b.getAttribute('data-i')); }); b.addEventListener('blur', function () { paused = false; tick(); }); });
-    set(0); hint.textContent = '1 / ' + n + ' · hover to pause';
+    $$('#tclist .tc-it').forEach(function (b) { b.addEventListener('click', function () { hovering = true; set(+b.getAttribute('data-i')); }); });
+    set(0);
     if ('IntersectionObserver' in window) {
-      var io = new IntersectionObserver(function (es) { es.forEach(function (e) { visible = e.isIntersecting; if (visible) tick(); else stop(); }); }, { threshold: .35 });
+      var io = new IntersectionObserver(function (es) { es.forEach(function (e) { visible = e.isIntersecting; if (visible) tick(); else stop(); }); }, { threshold: .3 });
       io.observe(sec); homeCleanups.push(function () { io.disconnect(); stop(); });
-    } else { visible = true; tick(); }
+    }
+    window.addEventListener('scroll', onScroll, { passive: true }); window.addEventListener('resize', onScroll); onScroll();
+    homeCleanups.push(function () { window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll); stop(); });
   }
   // ---------- opening animation: "Cleared for takeoff" (once per visit, skippable) ----------
   (function () {
