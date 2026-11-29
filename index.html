@@ -952,6 +952,11 @@ body.home-mode{overflow-x:hidden}.pv{overflow-x:clip}
 @media (max-width:760px){#s-timeline .tl{padding-left:34px}.fpath{left:11px}.tl-i::before{left:-28px}.tl-y h3::before{left:-23px;width:10px}}
 @media (prefers-reduced-motion:reduce){.fpath-ac,.tl-i::before{transition:none}.tl-i.t-next.reached::before{animation:none}}
 .pv-bay .bay i{aspect-ratio:2}
+
+/* real images in project previews */
+.pv-img{margin:0 0 10px;border-radius:14px;overflow:hidden;background:#0c0e11;border:1px solid #e3e6ea;position:relative}
+.pv-img img{display:block;width:100%;height:clamp(150px,calc(var(--H,420px) * .52),260px);object-fit:cover}
+.pv-img figcaption{position:absolute;left:8px;bottom:8px;padding:4px 9px;border-radius:999px;font-size:10px;font-weight:600;color:#1d232b;background:rgba(255,255,255,.88);backdrop-filter:blur(6px)}
 /* ===== opening animation (cleared for takeoff) ===== */
 html.intro-on,html.intro-on body{overflow:hidden}
 .opintro{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;background:var(--p-bg,#fff);cursor:pointer;transition:opacity .6s ease,visibility .6s;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
@@ -1906,12 +1911,11 @@ html.intro-on,html.intro-on body{overflow:hidden}
     p.push('<div class="pv">' + head('VEX Robotics', 'Five seasons of competition') +
       [['Think Award', '2025 World Championship'], ['Top 1%', 'global Skills ranking'], ['3 ×', 'Worlds qualifications'], ['Amaze Award', '2026 VEX U Slam & Jam']].map(function (r) { return g('row2', '<b>' + r[0] + '</b><span>' + r[1] + '</span>'); }).join('') +
       chips(['12 lb robot', '8 motors', 'Pneumatic shifting', 'PROS / C++']) + '</div>');
-    var cells = ''; for (var i = 0; i < 16; i++) cells += '<i></i>';
     p.push('<div class="pv">' + head('VFS · Spring 2026', 'Battery bay for a VTOL aircraft') +
-      '<div class="pv-bay"><div class="bay">' + cells + '</div><div class="air"><span>airflow</span></div></div>' +
+      '<figure class="pv-img"><img src="media/pj-vfs-bay.jpg" alt="CDR render of the battery bay: batteries arranged around the central avionics" loading="lazy"><figcaption>CDR render · battery layout around the avionics</figcaption></figure>' +
       chips(['16 × 888 Wh', '≤2 mL water ingress', '≤2 mm at 4G', '10-min swap', '50 °C ±5']) + '</div>');
     p.push('<div class="pv">' + head('Believer · AT 209', 'A fixed-wing UAS, built and documented') +
-      '<svg class="pv-ac" viewBox="0 0 700 300" aria-hidden="true"><path d="M96 150 C96 138 120 134 160 134 L560 134 C600 134 640 140 660 150 C640 160 600 166 560 166 L160 166 C120 166 96 162 96 150Z"/><path d="M310 134 L360 40 L408 40 L388 134 M310 166 L360 260 L408 260 L388 166"/><path d="M96 142 L60 98 L116 98 L150 134 M96 158 L60 202 L116 202 L150 166"/><circle cx="660" cy="150" r="10"/></svg>' +
+      '<figure class="pv-img"><img src="media/pj-believer.jpg" alt="The Believer fixed-wing UAS on the bench with both wings fitted" loading="lazy"><figcaption>Assembly · wings fitted to the fuselage</figcaption></figure>' +
       chips(['M&Q log', 'Bill of materials', 'Wiring diagram', 'Altitude waiver 600 ft']) + '</div>');
     p.push('<div class="pv pv-ct">' + g('ct', '<div class="fix"><b>RTK FIX</b><span>centimetre-level</span></div><div><p class="pv-k">NTRIP · Spring 2026</p><h5 class="pv-h">DJI M300 RTK on InCORS</h5><dl><dt>Mountpoints</dt><dd>VRS · iMAX · MAX · NEAR</dd><dt>Mission</dt><dd>1,897 images · 2.63 cm/px</dd><dt>Altitude</dt><dd>200 ft · 85% overlap</dd></dl></div>') + '</div>');
     return p;
