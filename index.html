@@ -1871,8 +1871,8 @@ html.intro-on,html.intro-on body{overflow:hidden}
     var onScroll = function () {
       if (sec.classList.contains('done')) return;
       var r = sec.getBoundingClientRect(), span = Math.max(1, r.height - window.innerHeight), p = -r.top / span;
+      if (p > 1.02) { finish(); return; }
       set(Math.max(0, Math.min(n - 1, Math.floor(Math.max(0, Math.min(.9999, p)) * n))));
-      if (p > 1.02) finish();
     };
     $$('#tclist .tc-it').forEach(function (b) { b.addEventListener('click', function () { set(+b.getAttribute('data-i')); }); });
     $$('#tclist li').forEach(function (li) { li.addEventListener('mouseenter', function () { if (sec.classList.contains('done')) set(+li.getAttribute('data-i')); }); });
@@ -2135,7 +2135,21 @@ html.intro-on,html.intro-on body{overflow:hidden}
     if (/^#(s-|case-)/.test(location.hash)) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { location.hash = ''; } }
     window.addEventListener('load', function () { if (!/^#./.test(location.hash) || /^#home$/.test(location.hash)) window.scrollTo(0, 0); });
     // back button: remember where the visitor was (page and scroll position) and return there
-    var navStack = [], curHash = location.hash.slice(1) || 'home', lastY = 0;
+    var navStack = [], curHash = location.hash.slice(1) || 'home', lastY = 0, pending = null;
+    // remember where the reader is as a section + offset (survives sections that change height, like the contents scroll)
+    var spot = function () {
+      var line = 70, secs = document.querySelectorAll('#story > section'), s = null;
+      for (var i = 0; i < secs.length; i++) { var r = secs[i].getBoundingClientRect(); if (r.top <= line && r.bottom > line) { s = { sid: secs[i].id, off: line - r.top }; break; } }
+      return { y: window.pageYOffset, sid: s && s.sid, off: s && s.off };
+    };
+    var restoreTo = function (e) {
+      var el = e.sid && document.getElementById(e.sid);
+      if (!el) return e.y;
+      var r = el.getBoundingClientRect(), off = e.off;
+      if (off > r.height - 120) off = Math.max(0, r.height - window.innerHeight);
+      return window.pageYOffset + r.top - 70 + off;
+    };
+    document.addEventListener('click', function (ev) { var l = ev.target.closest && ev.target.closest('a[href^="#"]'); if (l && !l.closest('.backbtn')) pending = spot(); }, true);
     window.addEventListener('scroll', function () { lastY = window.pageYOffset; }, { passive: true });
     var backBtn = document.createElement('button');
     backBtn.type = 'button'; backBtn.className = 'backbtn'; backBtn.hidden = true;
@@ -2154,11 +2168,12 @@ html.intro-on,html.intro-on body{overflow:hidden}
     backBtn.addEventListener('click', window.portfolioBack);
     window.addEventListener('hashchange', function () {
       var nh = location.hash.slice(1) || 'home', restore = null, top = navStack[navStack.length - 1];
-      if (top && top.h === nh) { navStack.pop(); restore = top.y; }
-      else if (nh !== curHash) { navStack.push({ h: curHash, y: lastY }); if (navStack.length > 30) navStack.shift(); }
+      if (top && top.h === nh) { navStack.pop(); restore = top; }
+      else if (nh !== curHash) { var sp = pending || { y: lastY }; navStack.push({ h: curHash, y: sp.y, sid: sp.sid, off: sp.off }); if (navStack.length > 30) navStack.shift(); }
+      pending = null;
       curHash = nh;
       commit(); render(); syncBack();
-      if (restore !== null) { var y = restore; setTimeout(function () { window.scrollTo({ top: y, behavior: 'auto' }); }, 120); }
+      if (restore !== null) { var rs = restore; setTimeout(function () { window.scrollTo({ top: restoreTo(rs), behavior: 'auto' }); }, 120); }
     });
     document.addEventListener('click', function (e) {
       var dd = e.target.closest('[data-do]');
