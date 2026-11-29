@@ -306,6 +306,9 @@ body.navopen .backbtn{display:none!important}
 @media (min-width:901px) and (max-width:980px){body:not(.home-mode) .backbtn{left:calc(var(--nav-w) + 24px)!important}}
 @media (max-width:900px){body:not(.home-mode) .backbtn{left:max(24px,env(safe-area-inset-left,0px))!important}}
 
+/* tabs centred in the space right of the sidebar (its scrollbar is the left edge) */
+@media (min-width:981px){.dh{gap:0}.dh .gh-brand{flex:0 0 calc(var(--nav-w) - max(20px,env(safe-area-inset-left,0px)));box-sizing:border-box}.dh .dh-nav{flex:1;display:flex;justify-content:center;padding:0 16px}.dh .gh-tools{flex:none}}
+
 /* interactive home */
 .page.is-home{max-width:1040px}
 main{overflow-x:clip}
