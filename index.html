@@ -361,6 +361,18 @@ body.home-mode .backbtn{top:calc(60px + 12px + env(safe-area-inset-top,0px))!imp
 /* sidebar name and tagline shown again */
 @media (min-width:981px){body:not(.home-mode) nav.side .brand{display:block!important}}
 
+/* ===== Back button, final override (stronger selectors so no older rule can reshape it) ===== */
+.backbtn.backbtn.backbtn{display:inline-flex!important;align-items:center!important;justify-content:flex-start!important;gap:0!important;box-sizing:border-box!important;height:38px!important;min-height:38px!important;max-height:38px!important;width:auto!important;min-width:38px!important;max-width:38px!important;padding:3px!important;overflow:hidden!important;white-space:nowrap!important;border-radius:999px!important;font:600 13px/1 var(--body)!important;transition:max-width .35s cubic-bezier(.2,.8,.2,1),padding .35s ease!important}
+.backbtn.backbtn.backbtn span[aria-hidden]{display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 30px!important;width:30px!important;height:30px!important;margin:0!important;border-radius:50%!important;font-size:16px!important;line-height:1!important}
+.backbtn.backbtn.backbtn .bb-s{display:none!important}
+.backbtn.backbtn.backbtn .bb-l{display:inline!important;opacity:0;margin:0 0 0 9px;transition:opacity .2s ease .05s}
+.backbtn.backbtn.backbtn:hover,.backbtn.backbtn.backbtn:focus-visible,.backbtn.backbtn.backbtn.open{max-width:440px!important;padding:3px 16px 3px 3px!important}
+.backbtn.backbtn.backbtn:hover .bb-l,.backbtn.backbtn.backbtn:focus-visible .bb-l,.backbtn.backbtn.backbtn.open .bb-l{opacity:1}
+.backbtn.backbtn.backbtn[hidden]{display:none!important}
+html body:not(.home-mode) .backbtn{top:calc(72px + env(safe-area-inset-top,0px))!important;bottom:auto!important;left:calc(var(--nav-w) + 12px)!important}
+html body.home-mode .backbtn,html body.cs-open .backbtn{top:calc(72px + env(safe-area-inset-top,0px))!important;bottom:auto!important;left:max(12px,env(safe-area-inset-left,0px))!important}
+@media (max-width:980px){html body:not(.home-mode) .backbtn{top:calc(114px + env(safe-area-inset-top,0px))!important;left:max(10px,env(safe-area-inset-left,0px))!important}}
+@media (max-width:980px){html body.home-mode .backbtn,html body.cs-open .backbtn{top:calc(70px + env(safe-area-inset-top,0px))!important;left:max(10px,env(safe-area-inset-left,0px))!important}}
 /* interactive home */
 .page.is-home{max-width:1040px}
 main{overflow-x:clip}
@@ -2501,14 +2513,14 @@ html.intro-on,html.intro-on body{overflow:hidden}
     backBtn.type = 'button'; backBtn.className = 'backbtn'; backBtn.hidden = true;
     document.body.appendChild(backBtn);
     var labelOf = function (h) {
-      if (!h || h === 'home' || /^s-/.test(h)) return 'where you were';
+      if (!h || h === 'home' || /^s-/.test(h)) return 'Home';
       if (/^case-/.test(h)) { var c = typeof STORY !== 'undefined' && STORY.cases[h.slice(5)]; return c ? c.name : 'the project'; }
       var p = byId(h); return p ? (p.nav || p.title) : 'the previous page';
     };
     var syncBack = function () {
       var e = navStack[navStack.length - 1];
       backBtn.hidden = !e; document.body.classList.toggle('has-back', !!e);
-      if (e) { var lb = labelOf(e.h); backBtn.innerHTML = '<span aria-hidden="true">&#8592;</span> <b class="bb-l">' + (lb === 'where you were' ? 'Back' : 'Back to ' + esc(lb)) + '</b><b class="bb-s">Back</b>'; backBtn.title = lb === 'where you were' ? 'Back to where you were' : 'Back to ' + lb; backBtn.setAttribute('aria-label', lb === 'where you were' ? 'Back to where you were' : 'Back to ' + lb); }
+      if (e) { var lb = labelOf(e.h); backBtn.innerHTML = '<span aria-hidden="true">&#8592;</span><b class="bb-l">' + esc(lb) + '</b><b class="bb-s">Back</b>'; backBtn.title = 'Back to ' + lb; backBtn.setAttribute('aria-label', 'Back to ' + lb); }
     };
     window.portfolioBack = function () { var e = navStack[navStack.length - 1]; if (!e) return false; location.hash = '#' + e.h; return true; };
     backBtn.addEventListener('click', window.portfolioBack);
