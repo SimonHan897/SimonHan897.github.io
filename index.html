@@ -1887,7 +1887,7 @@ html.intro-on,html.intro-on body{overflow:hidden}
     };
     // after one full pass, stop pinning so scrolling is normal (keeps the reader's place on screen)
     // land softly on ARGUS when the reader scrolls out of the contents (absorbs leftover wheel/trackpad momentum)
-    var jumpAt = 0, lastP = 0, exitP = 0;
+    var jumpAt = 0, lastP = 0, exitP = 0, wasPinned = false;
     document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('a[href^="#"]')) jumpAt = Date.now(); }, true);
     var land = function () {
       var ag = document.getElementById('s-argus'); if (!ag) return;
@@ -1909,6 +1909,10 @@ html.intro-on,html.intro-on body{overflow:hidden}
       var r = sec.getBoundingClientRect(), span = Math.max(1, r.height - window.innerHeight), p = -r.top / span;
       if (r.bottom <= 60) { finish(); return; }
       if (locked) return;
+      // entering the pinned contents: settle on the first item (from above) or the last item (from below)
+      var vh = window.innerHeight, nowPinned = r.top <= 62 && r.bottom >= vh - 2;
+      if (nowPinned && !wasPinned && typeof goItem === 'function') { wasPinned = true; goItem(r.top > -span / 2 ? 0 : n - 1, 900); return; }
+      wasPinned = nowPinned;
       lastP = p;
       set(Math.max(0, Math.min(n - 1, Math.floor(Math.max(0, Math.min(.9999, p)) * n))));
     };
@@ -1918,11 +1922,11 @@ html.intro-on,html.intro-on body{overflow:hidden}
     // one item per scroll gesture while the contents are pinned
     var locked = false;
     var pinned = function () { if (sec.classList.contains('done')) return false; var r = sec.getBoundingClientRect(); return r.top <= 62 && r.bottom >= window.innerHeight - 2; };
-    var goItem = function (i) {
+    var goItem = function (i, hold) {
       var r = sec.getBoundingClientRect(), span = r.height - window.innerHeight;
       locked = true; set(i);
       window.scrollTo({ top: window.pageYOffset + r.top + ((i + 0.5) / n) * span, behavior: 'smooth' });
-      setTimeout(function () { locked = false; }, 650);
+      setTimeout(function () { locked = false; }, hold || 650);
     };
     var step = function (dir, e) {
       if (!pinned()) return false;
