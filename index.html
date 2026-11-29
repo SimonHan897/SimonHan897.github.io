@@ -908,6 +908,7 @@ body.home-mode{overflow-x:hidden}.pv{overflow-x:clip}
 .tc-list li.on p{display:block!important;max-height:60px!important;margin-bottom:8px!important}
 @media (max-height:700px){.tc-dev .ag-hint{display:block}.tc-dev{--H:min(400px,calc(100vh - 170px))}.tc-it{padding-top:4px;padding-bottom:4px}.tc h2{margin-bottom:6px}}
 @media (max-width:860px){.tc-grid{grid-template-columns:1fr}}
+.tc h2{margin-bottom:clamp(18px,3.2vh,32px)!important}.tc .kick{margin-bottom:8px}
 /* ===== opening animation (cleared for takeoff) ===== */
 html.intro-on,html.intro-on body{overflow:hidden}
 .opintro{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;background:var(--p-bg,#fff);cursor:pointer;transition:opacity .6s ease,visibility .6s;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
