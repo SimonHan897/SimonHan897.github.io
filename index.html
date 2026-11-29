@@ -872,6 +872,7 @@ body.home-mode{overflow-x:hidden}.pv{overflow-x:clip}
 .pv-btn{display:inline-block;padding:6px 12px;border-radius:999px;font-size:11px;font-weight:600;color:#fff;background:linear-gradient(135deg,#1f3a5f,#4c74b0)}
 @media (max-width:860px){.tc{height:calc(100vh + var(--n) * 44vh)}.tc-pin{align-items:flex-start;padding-top:10px}.tc-grid{grid-template-columns:1fr;gap:10px}.tc-dev{order:-1;--H:min(300px,36vh)}.tc .kick,.tc-dev .ag-hint{display:none}.tc h2{font-size:22px;margin-bottom:6px}.tc-it{padding:6px 80px 6px 2px}.tc-list li:not(.on) .tt small{display:none}.tc-open{top:6px}.pv{padding:14px 14px 52px}.pv-lib{grid-template-columns:repeat(3,1fr)}.pv-lib .col:nth-child(n+4){display:none}}
 @media (prefers-reduced-motion:reduce){.tc-frame,.tc-pane,.tc-list p,.tc-open{transition:none}}.pv-g .pv-btn{display:inline-block;color:#fff;font-size:11px;line-height:1.2;padding:6px 14px;width:auto}
+.scn{transition:opacity .45s ease,transform .7s cubic-bezier(.2,.8,.2,1)}.ph-cap{transition:opacity .35s,transform .35s}
 /* ===== opening animation (cleared for takeoff) ===== */
 html.intro-on,html.intro-on body{overflow:hidden}
 .opintro{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;background:var(--p-bg,#fff);cursor:pointer;transition:opacity .6s ease,visibility .6s;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
@@ -1756,15 +1757,15 @@ html.intro-on,html.intro-on body{overflow:hidden}
       $$('#agsteps li').forEach(function (li, k) { li.classList.toggle('on', k === i); li.classList.toggle('past', k < i); });
       cap.classList.remove('show'); cap.innerHTML = '<b>' + esc(AG[i].t) + '</b><span>' + esc(AG[i].z) + '</span>';
       hint.textContent = 'Step ' + (i + 1) + ' of ' + n;
-      timers.push(setTimeout(function () { var s = $$('.scn', phone)[i]; if (s) s.classList.add('zoom'); cap.classList.add('show'); }, reduce ? 0 : 900));
-      if (play && !reduce && !paused) timers.push(setTimeout(function () { if (visible && !paused) show((cur + 1) % n, true); }, 3800));
+      timers.push(setTimeout(function () { var s = $$('.scn', phone)[i]; if (s) s.classList.add('zoom'); cap.classList.add('show'); }, reduce ? 0 : 1200));
+      if (play && !reduce && !paused) timers.push(setTimeout(function () { if (visible && !paused) show((cur + 1) % n, true); }, 2400));
     };
     $$('#agsteps button').forEach(function (b) { b.addEventListener('click', function () { show(+b.getAttribute('data-i'), true); }); b.addEventListener('mouseenter', function () { var i = +b.getAttribute('data-i'); if (i !== cur) show(i, false); }); });
     phone.addEventListener('click', function () { show((cur + 1) % n, true); });
     // hovering the steps or the phone pauses auto-play; moving away resumes it
     [$('#agsteps'), phone].forEach(function (el) {
       el.addEventListener('mouseenter', function () { paused = true; clear(); var s = $$('.scn', phone)[cur]; if (s) s.classList.add('zoom'); cap.classList.add('show'); hint.textContent = 'Paused'; });
-      el.addEventListener('mouseleave', function () { paused = false; hint.textContent = 'Step ' + (cur + 1) + ' of ' + n; if (visible && !reduce) timers.push(setTimeout(function () { if (visible && !paused) show((cur + 1) % n, true); }, 1800)); });
+      el.addEventListener('mouseleave', function () { paused = false; hint.textContent = 'Step ' + (cur + 1) + ' of ' + n; if (visible && !reduce) timers.push(setTimeout(function () { if (visible && !paused) show((cur + 1) % n, true); }, 1200)); });
     });
     show(0, false);
     if ('IntersectionObserver' in window) {
