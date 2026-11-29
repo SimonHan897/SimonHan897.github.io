@@ -738,6 +738,17 @@ body.home-mode{overflow-x:hidden}.pv{overflow-x:clip}
 .rclose:hover{opacity:1;color:var(--p-ink)}
 @media (max-width:640px){.panel.edged{padding-left:40px;padding-right:40px}.edge{width:34px}.edge small{display:none}.edge span{font-size:40px}.rclose{right:40px}}
 @media (prefers-reduced-motion:reduce){.edge,.edge span{transition:none}}
+/* alternating section backgrounds: white / light grey */
+#s-path{background:var(--p-bg)}
+#s-toc,#s-toc .tc-pin{background:var(--p-soft)}
+#s-argus{background:var(--p-bg)}
+#s-projects{background:var(--p-soft)}
+#s-timeline{background:var(--p-bg)}
+#s-coursework{background:var(--p-soft)}
+#s-skills{background:var(--p-bg)}
+#s-contact{background:var(--p-soft)}
+#story > section{border-top:1px solid color-mix(in srgb,var(--p-line) 60%,transparent)}
+#story > section:first-child{border-top:0}
 
 /* ===== ARGUS phone walkthrough (pinned while scrolling) ===== */
 .ag{position:relative;height:calc(100vh + var(--n) * 75vh);background:var(--p-bg)}
@@ -1741,7 +1752,7 @@ html.intro-on,html.intro-on body{overflow:hidden}
     var sc = scenes();
     return '<section class="ag" id="s-argus" style="--n:' + AG.length + '"><div class="ag-pin"><div class="in ag-grid">' +
       '<div class="ag-tx"><p class="kick">Current focus</p><h2>ARGUS: teaching a drone to find its target</h2>' +
-      '<p class="sub">I am on the Autonomy and Computer Vision subteam for the 2027 California UAS Competition. Scroll to follow the work, step by step.</p>' +
+      '<p class="sub">I am on the Autonomy and Computer Vision subteam for the 2027 California UAS Competition. It plays step by step; hover to pause or pick a step.</p>' +
       '<ol class="ag-steps" id="agsteps">' + AG.map(function (a, i) { return '<li><button type="button" data-i="' + i + '"><span class="n">' + (i + 1) + '</span><span class="t">' + esc(a.t) + '</span></button><div class="ag-d"><div><p>' + esc(a.d) + '</p><a class="more" href="#' + a.link + '">Read the report &#8250;</a></div></div></li>'; }).join('') + '</ol>' +
       '<div class="ag-stats"><span><b>98.2%</b> precision</span><span><b>91.1%</b> recall</span><span><b>3 / 3</b> flight tests</span></div></div>' +
       '<div class="ag-dev"><div class="phone" id="phone"><div class="ph-scr">' + sc.map(function (s, i) { return '<div class="scn' + (i === 0 ? ' on' : '') + '" data-i="' + i + '" style="transform-origin:' + AG[i].zx + ' ' + AG[i].zy + '">' + s + '</div>'; }).join('') +
@@ -1864,7 +1875,7 @@ html.intro-on,html.intro-on body{overflow:hidden}
     };
     // after one full pass, stop pinning so scrolling is normal (keeps the reader's place on screen)
     // land softly on ARGUS when the reader scrolls out of the contents (absorbs leftover wheel/trackpad momentum)
-    var jumpAt = 0;
+    var jumpAt = 0, lastP = 0, exitP = 0;
     document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('a[href^="#"]')) jumpAt = Date.now(); }, true);
     var land = function () {
       var ag = document.getElementById('s-argus'); if (!ag) return;
@@ -1876,16 +1887,17 @@ html.intro-on,html.intro-on body{overflow:hidden}
     };
     var finish = function () {
       if (sec.classList.contains('done')) return;
-      var before = sec.getBoundingClientRect().height;
+      var ref = sec.nextElementSibling, refTop = ref ? ref.getBoundingClientRect().top : 0;
       sec.classList.add('done');
-      var after = sec.getBoundingClientRect().height;
-      if (sec.getBoundingClientRect().top < 0) window.scrollBy(0, -(before - after));
-      if (Date.now() - jumpAt > 1500) land();
+
+      if (ref && refTop < window.innerHeight) { var d = ref.getBoundingClientRect().top - refTop; if (Math.abs(d) > 1) window.scrollBy(0, d); }
+      if (Date.now() - jumpAt > 1500 && lastP > .8 && exitP < 1.35) land();
     };
     var onScroll = function () {
       if (sec.classList.contains('done')) return;
       var r = sec.getBoundingClientRect(), span = Math.max(1, r.height - window.innerHeight), p = -r.top / span;
-      if (p > 1.02) { finish(); return; }
+      if (p > 1.02) { exitP = p; finish(); return; }
+      lastP = p;
       set(Math.max(0, Math.min(n - 1, Math.floor(Math.max(0, Math.min(.9999, p)) * n))));
     };
     $$('#tclist .tc-it').forEach(function (b) { b.addEventListener('click', function () { set(+b.getAttribute('data-i')); }); });
