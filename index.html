@@ -886,6 +886,12 @@ body.home-mode{overflow-x:hidden}.pv{overflow-x:clip}
 .scn{transition:opacity .45s ease,transform .7s cubic-bezier(.2,.8,.2,1)}.ph-cap{transition:opacity .35s,transform .35s}
 /* no zoom on the ARGUS phone */
 #phone .scn.zoom{transform:none!important}
+/* contents: longer scroll, content starts inside the grey band, gentle native snap onto ARGUS */
+.tc{height:calc(100vh + var(--n) * 60vh)}
+.tc-pin{align-items:flex-start;padding-top:clamp(16px,6vh,64px)}
+:root:has(body.home-mode){scroll-snap-type:y proximity}
+#s-argus{scroll-snap-align:start;scroll-margin-top:60px}
+@media (max-width:860px){.tc{height:calc(100vh + var(--n) * 55vh)}.tc-pin{padding-top:10px}}
 /* ===== opening animation (cleared for takeoff) ===== */
 html.intro-on,html.intro-on body{overflow:hidden}
 .opintro{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;background:var(--p-bg,#fff);cursor:pointer;transition:opacity .6s ease,visibility .6s;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
@@ -1891,12 +1897,11 @@ html.intro-on,html.intro-on body{overflow:hidden}
       sec.classList.add('done');
 
       if (ref && refTop < window.innerHeight) { var d = ref.getBoundingClientRect().top - refTop; if (Math.abs(d) > 1) window.scrollBy(0, d); }
-      if (Date.now() - jumpAt > 1500 && lastP > .8 && exitP < 1.35) land();
     };
     var onScroll = function () {
       if (sec.classList.contains('done')) return;
       var r = sec.getBoundingClientRect(), span = Math.max(1, r.height - window.innerHeight), p = -r.top / span;
-      if (p > 1.02) { exitP = p; finish(); return; }
+      if (r.bottom <= 60) { finish(); return; }
       lastP = p;
       set(Math.max(0, Math.min(n - 1, Math.floor(Math.max(0, Math.min(.9999, p)) * n))));
     };
