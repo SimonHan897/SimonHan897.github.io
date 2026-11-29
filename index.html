@@ -1863,12 +1863,24 @@ html.intro-on,html.intro-on body{overflow:hidden}
       hint.textContent = (i + 1) + ' / ' + n + ' · click the preview to open it';
     };
     // after one full pass, stop pinning so scrolling is normal (keeps the reader's place on screen)
+    // land softly on ARGUS when the reader scrolls out of the contents (absorbs leftover wheel/trackpad momentum)
+    var jumpAt = 0;
+    document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('a[href^="#"]')) jumpAt = Date.now(); }, true);
+    var land = function () {
+      var ag = document.getElementById('s-argus'); if (!ag) return;
+      var stop = function (e) { e.preventDefault(); };
+      var keys = function (e) { if (['ArrowDown', 'PageDown', ' ', 'Spacebar', 'End'].indexOf(e.key) >= 0) e.preventDefault(); };
+      window.addEventListener('wheel', stop, { passive: false }); window.addEventListener('touchmove', stop, { passive: false }); window.addEventListener('keydown', keys);
+      window.scrollTo({ top: ag.getBoundingClientRect().top + window.pageYOffset - 60, behavior: 'smooth' });
+      setTimeout(function () { window.removeEventListener('wheel', stop); window.removeEventListener('touchmove', stop); window.removeEventListener('keydown', keys); }, 650);
+    };
     var finish = function () {
       if (sec.classList.contains('done')) return;
       var before = sec.getBoundingClientRect().height;
       sec.classList.add('done');
       var after = sec.getBoundingClientRect().height;
       if (sec.getBoundingClientRect().top < 0) window.scrollBy(0, -(before - after));
+      if (Date.now() - jumpAt > 1500) land();
     };
     var onScroll = function () {
       if (sec.classList.contains('done')) return;
