@@ -264,6 +264,43 @@ body.cs-open .backbtn{top:auto!important;bottom:calc(18px + env(safe-area-inset-
 
 #content figure.img.wire-full img{max-height:none;width:100%;background:#fff;border:1px solid var(--line);cursor:zoom-in}
 
+/* portfolio header (same look as the home page header) */
+.dh{--p-bg:var(--bg);--p-soft:var(--sunk,#f5f6f8);--p-ink:var(--ink);--p-muted:var(--muted);--p-line:var(--line);--p-navy:#1f3a5f;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);border-bottom:1px solid var(--line)}
+:root[data-theme="dark"] .dh{--p-navy:#9db8e8}
+body.home-mode .dh{display:none}
+.dh .gh-brand{font:500 18px/1 var(--display);white-space:nowrap}
+.dh-nav ul{justify-content:center}
+.dh-nav a{white-space:nowrap}
+.dh-home{display:inline-flex;align-items:center;text-decoration:none}
+.dh-menu{display:none}
+body:not(.home-mode) .shell{padding-top:60px}
+body:not(.home-mode) nav.side{top:60px;height:calc(100vh - 60px);padding-top:26px}
+.nav-cat{font:600 .66rem/1 var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+.navtools .btn:not(#editBtn){display:none}
+.navtools:has(#editBtn[hidden]){display:none}
+.topbar{display:none!important}
+body:not(.home-mode) .backbtn{top:calc(76px + env(safe-area-inset-top,0px))!important}
+@media (max-width:1180px){.dh .dh-home{display:none}}
+@media (max-width:1020px){.dh .gh-soc{display:none}}
+@media (max-width:900px){
+  .dh{gap:10px}
+  .dh-nav{order:3;flex:0 0 100%;overflow-x:auto;scrollbar-width:none;margin:0 -4px}
+  .dh-nav::-webkit-scrollbar{display:none}
+  .dh-nav ul{justify-content:flex-start}
+  .dh{flex-wrap:wrap;height:auto;padding-top:10px;padding-bottom:8px}
+  .dh .gh-tools{margin-left:auto}
+  .dh-menu{display:inline-flex;align-items:center;justify-content:center}
+  body:not(.home-mode) .shell{padding-top:104px}
+  body:not(.home-mode) nav.side{top:0;height:100%}
+  body:not(.home-mode) .backbtn{top:calc(116px + env(safe-area-inset-top,0px))!important;left:max(16px,env(safe-area-inset-left,0px))!important}
+}
+/* portfolio header on narrow screens: tabs stay visible as a swipeable row */
+@media (max-width:980px){.dh .dh-nav{position:static!important;display:block!important;background:none!important;border:0!important;padding:0!important;order:3;flex:0 0 100%;overflow-x:auto;scrollbar-width:none}.dh .dh-nav ul{flex-direction:row!important;align-items:center!important;justify-content:flex-start!important}.dh .dh-nav a{font-size:14px!important;padding:6px 11px!important}.dh{flex-wrap:wrap;height:auto!important;padding-top:10px!important;padding-bottom:8px!important}.dh .gh-tools{margin-left:auto}body:not(.home-mode) .shell{padding-top:104px}}
+
+@media (max-width:980px){body:not(.home-mode) .backbtn{top:calc(116px + env(safe-area-inset-top,0px))!important}body:not(.home-mode) main{padding-top:78px}}
+@media (min-width:901px) and (max-width:980px){body:not(.home-mode) nav.side{top:104px;height:calc(100vh - 104px)}body:not(.home-mode) .backbtn{left:calc(var(--nav-w) + 28px)!important}}
+body.navopen .backbtn{display:none!important}
+
 /* interactive home */
 .page.is-home{max-width:1040px}
 main{overflow-x:clip}
@@ -1127,7 +1164,14 @@ html.intro-on,html.intro-on body{overflow:hidden}
       }).join('') || '<li><small>No matches</small></li>') + '</ul>';
       return;
     }
+    // only the category you are in (picked with the tabs in the header); the full tree while editing
+    var root = cur ? (pathTo(cur)[0] || cur) : null;
+    if (!editing && root && root.id !== 'home') { host.innerHTML = '<p class="nav-cat">In this section</p><ul class="tree">' + navNode(root, 0) + '</ul>'; return; }
     host.innerHTML = '<ul class="tree">' + kids('').map(function (p) { return navNode(p, 0); }).join('') + '</ul>';
+  }
+  function markTabs() {
+    var root = cur ? (pathTo(cur)[0] || cur) : null;
+    $$('#dh [data-tab]').forEach(function (a) { var on = !!root && a.getAttribute('data-tab') === root.id; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   }
 
   // ---------- components ----------
@@ -2176,7 +2220,7 @@ html.intro-on,html.intro-on body{overflow:hidden}
     setEditable(editing);
     document.title = (p.id === 'home' ? state.site.name : p.title + ' · ' + state.site.name) + ' Portfolio';
     document.body.classList.remove('navopen');
-    renderNav();
+    renderNav(); markTabs();
     if (isHome) initStory(); else if (isAbout || p.id === 'vex') initHome();
     window.scrollTo(0, 0);
     if (isHome && (sec || csId)) setTimeout(function () { storyRoute(sec, csId); }, 30);
@@ -2324,8 +2368,23 @@ html.intro-on,html.intro-on body{overflow:hidden}
       b('table', 'Table', 'Insert table') + b('row+', 'Row+', 'Add row') + b('col+', 'Col+', 'Add column') + b('row-', 'Row−', 'Delete row') + b('col-', 'Col−', 'Delete column') +
       '<span class="msg" id="edmsg"></span></div>';
   }
+  // header for the portfolio pages: same look as the home page; the tabs switch category, the side list shows that category's pages
+  var DOC_TABS = [['about', 'About'], ['education', 'Education & skills'], ['resume', 'Résumé & logbook'], ['coursework', 'Coursework'], ['projects', 'Projects']];
+  function docHeaderHtml() {
+    var LI = 'https://www.linkedin.com/in/simonhan897/', GH = 'https://github.com/SimonHan897';
+    var RES = (typeof RESUME !== 'undefined' && RESUME) || '#resume';
+    return '<header class="gh dh" id="dh"><a class="gh-brand" href="#home" title="Back to the home page">Simon Han</a>' +
+      '<nav class="gh-nav dh-nav" aria-label="Portfolio sections"><ul>' + DOC_TABS.filter(function (t) { return byId(t[0]); }).map(function (t) { return '<li><a href="#' + t[0] + '" data-tab="' + t[0] + '">' + esc(t[1]) + '</a></li>'; }).join('') + '</ul></nav>' +
+      '<div class="gh-tools">' +
+      '<a class="gh-soc" href="' + LI + '" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="4.5" fill="currentColor"/><path d="M7.2 10v7M7.2 7.1v.1M11 17v-4.2c0-1.7 1-2.8 2.5-2.8s2.4 1.1 2.4 2.8V17M11 10v7" stroke="var(--bg)" stroke-width="2" stroke-linecap="round" fill="none"/></svg></a>' +
+      '<a class="gh-soc" href="' + GH + '" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1.5a10.5 10.5 0 0 0-3.3 20.5c.5.1.7-.2.7-.5v-1.8c-2.9.6-3.5-1.4-3.5-1.4-.5-1.2-1.2-1.5-1.2-1.5-1-.7.1-.7.1-.7 1 .1 1.6 1.1 1.6 1.1.9 1.6 2.5 1.1 3.1.9.1-.7.4-1.1.7-1.4-2.3-.3-4.8-1.2-4.8-5.2 0-1.1.4-2.1 1.1-2.8-.1-.3-.5-1.4.1-2.8 0 0 .9-.3 2.9 1.1a10 10 0 0 1 5.2 0c2-1.4 2.9-1.1 2.9-1.1.6 1.4.2 2.5.1 2.8.7.8 1.1 1.7 1.1 2.8 0 4-2.5 4.9-4.8 5.2.4.3.7 1 .7 1.9v2.9c0 .3.2.6.7.5A10.5 10.5 0 0 0 12 1.5z"/></svg></a>' +
+      '<a class="gh-b gh-res" href="' + esc(RES) + '"' + (/^https?:/.test(RES) ? ' target="_blank" rel="noopener"' : '') + '>Résumé</a>' +
+      '<a class="gh-b dh-home" href="#home">Home page</a>' +
+      '<button class="gh-b" type="button" data-do="theme" aria-label="Light or dark" title="Light or dark">&#9680;</button>' +
+      '<button class="gh-b dh-menu" id="menuBtn" type="button" aria-controls="nav" aria-expanded="false" aria-label="Pages in this section">&#9776;</button></div></header>';
+  }
   function shellHtml() {
-    return '<div class="topbar"><b>' + esc(state.site.name) + '</b><button class="btn" id="menuBtn" type="button" aria-controls="nav" aria-expanded="false">Menu</button></div><div class="scrim" id="scrim"></div>' +
+    return docHeaderHtml() + '<div class="scrim" id="scrim"></div>' +
       '<div class="shell"><nav class="side" id="nav" aria-label="Portfolio"><a class="brand" href="#home"><img src="' + esc(state.site.photo) + '" alt=""><span><b>' + esc(state.site.name) + '</b><small>' + esc(state.site.tag) + '</small></span></a>' +
       '<input class="search" id="q" type="search" placeholder="Search the portfolio" aria-label="Search"><div id="navtree"></div>' +
       '<div class="navtools" id="navtools">' + (state.site.links || []).map(function (l) { return '<a class="btn" href="' + esc(l.href) + '" target="_blank" rel="noopener">' + esc(l.t) + ' ↗</a>'; }).join('') +
