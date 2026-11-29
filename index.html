@@ -454,6 +454,10 @@ body:not(.editing) .scene #content p:nth-child(n+2){display:none}
 .wp span{white-space:nowrap}
 .wp{width:64px}
 
+/* the aircraft faces its direction of travel: right when moving forward, left when going back */
+.fp-plane svg{transform:scaleX(-1);transition:transform .35s ease}
+.fp-plane.back svg{transform:none}
+
 /* ===== Choose-your-path home: clean white page, one mirror (the portrait), liquid glass for text panels ===== */
 :root{
   --display:"Inter Tight","Inter",-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Helvetica,Arial,sans-serif;
@@ -1347,6 +1351,7 @@ html.intro-on,html.intro-on body{overflow:hidden}
       var tl = (state.home && state.home[box.getAttribute('data-tl')]) || [];
       var card = $('.fp-card', box), plane = $('.fp-plane', box), fill = $('.fp-fill', box), cur3 = 0, touched = false;
       var go = function (i) {
+        if (i !== cur3) plane.classList.toggle('back', i < cur3);
         cur3 = i; var t = tl[i]; if (!t) return; var pct = tl.length > 1 ? i / (tl.length - 1) * 100 : 0;
         plane.style.left = pct + '%'; fill.style.width = pct + '%';
         $$('.wp', box).forEach(function (b, k) { b.classList.toggle('on', k === i); b.classList.toggle('past', k < i); });
@@ -1471,6 +1476,7 @@ html.intro-on,html.intro-on body{overflow:hidden}
     var tl = h.timeline || [], card = $('#fpcard', root), plane = $('#fpplane', root), fill = $('#fpfill', root), cur2 = 0, touched = false;
     if (card) {
       var go = function (i) {
+        if (plane && i !== cur2) plane.classList.toggle('back', i < cur2);
         cur2 = i; var t = tl[i]; if (!t) return;
         var pct = tl.length > 1 ? i / (tl.length - 1) * 100 : 0;
         plane.style.left = pct + '%'; fill.style.width = pct + '%';
