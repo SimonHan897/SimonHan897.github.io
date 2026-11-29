@@ -873,6 +873,8 @@ body.home-mode{overflow-x:hidden}.pv{overflow-x:clip}
 @media (max-width:860px){.tc{height:calc(100vh + var(--n) * 44vh)}.tc-pin{align-items:flex-start;padding-top:10px}.tc-grid{grid-template-columns:1fr;gap:10px}.tc-dev{order:-1;--H:min(300px,36vh)}.tc .kick,.tc-dev .ag-hint{display:none}.tc h2{font-size:22px;margin-bottom:6px}.tc-it{padding:6px 80px 6px 2px}.tc-list li:not(.on) .tt small{display:none}.tc-open{top:6px}.pv{padding:14px 14px 52px}.pv-lib{grid-template-columns:repeat(3,1fr)}.pv-lib .col:nth-child(n+4){display:none}}
 @media (prefers-reduced-motion:reduce){.tc-frame,.tc-pane,.tc-list p,.tc-open{transition:none}}.pv-g .pv-btn{display:inline-block;color:#fff;font-size:11px;line-height:1.2;padding:6px 14px;width:auto}
 .scn{transition:opacity .45s ease,transform .7s cubic-bezier(.2,.8,.2,1)}.ph-cap{transition:opacity .35s,transform .35s}
+/* no zoom on the ARGUS phone */
+#phone .scn.zoom{transform:none!important}
 /* ===== opening animation (cleared for takeoff) ===== */
 html.intro-on,html.intro-on body{overflow:hidden}
 .opintro{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;background:var(--p-bg,#fff);cursor:pointer;transition:opacity .6s ease,visibility .6s;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
@@ -1743,7 +1745,7 @@ html.intro-on,html.intro-on body{overflow:hidden}
       '<ol class="ag-steps" id="agsteps">' + AG.map(function (a, i) { return '<li><button type="button" data-i="' + i + '"><span class="n">' + (i + 1) + '</span><span class="t">' + esc(a.t) + '</span></button><div class="ag-d"><div><p>' + esc(a.d) + '</p><a class="more" href="#' + a.link + '">Read the report &#8250;</a></div></div></li>'; }).join('') + '</ol>' +
       '<div class="ag-stats"><span><b>98.2%</b> precision</span><span><b>91.1%</b> recall</span><span><b>3 / 3</b> flight tests</span></div></div>' +
       '<div class="ag-dev"><div class="phone" id="phone"><div class="ph-scr">' + sc.map(function (s, i) { return '<div class="scn' + (i === 0 ? ' on' : '') + '" data-i="' + i + '" style="transform-origin:' + AG[i].zx + ' ' + AG[i].zy + '">' + s + '</div>'; }).join('') +
-      '<div class="ph-cap glass" id="phcap"></div><div class="ph-notch"></div></div></div><p class="ag-hint" id="aghint">Scroll to zoom in</p></div>' +
+      '<div class="ph-cap glass" id="phcap"></div><div class="ph-notch"></div></div></div><p class="ag-hint" id="aghint">Step 1 of 5</p></div>' +
       '</div></div></section>';
   }
   function initArgus() {
