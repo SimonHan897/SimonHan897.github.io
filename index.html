@@ -722,6 +722,22 @@ body.home-mode{overflow-x:hidden}.pv{overflow-x:clip}
 #libgroups .lib-g h3{font-size:11px;letter-spacing:.1em}
 @media (max-width:1100px){#libgroups{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:700px){#libgroups{grid-template-columns:1fr}}
+/* guide panel: watermark arrows fading on the left/right edges (no button row) */
+.panel.edged{padding-left:clamp(56px,7vw,88px);padding-right:clamp(56px,7vw,88px);overflow:hidden}
+.edge{position:absolute;top:0;bottom:0;width:clamp(48px,6vw,76px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;cursor:pointer;color:var(--p-navy);font:inherit;opacity:.32;transition:opacity .25s ease,background .25s ease}
+.edge.prev{left:0;background:linear-gradient(90deg,color-mix(in srgb,var(--p-navy) 7%,transparent),transparent)}
+.edge.next{right:0;background:linear-gradient(270deg,color-mix(in srgb,var(--p-navy) 7%,transparent),transparent)}
+.edge span{font-size:clamp(44px,5vw,64px);line-height:.8;font-weight:200;transition:transform .25s ease}
+.edge small{font-size:10.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase}
+.edge:hover,.edge:focus-visible{opacity:.85}
+.edge.prev:hover{background:linear-gradient(90deg,color-mix(in srgb,var(--p-navy) 12%,transparent),transparent)}
+.edge.next:hover{background:linear-gradient(270deg,color-mix(in srgb,var(--p-navy) 12%,transparent),transparent)}
+.edge.prev:hover span{transform:translateX(-3px)}.edge.next:hover span{transform:translateX(3px)}
+.edge:focus-visible{outline:2px solid #4c8dff;outline-offset:-4px}
+.rclose{position:absolute;top:14px;right:clamp(56px,7vw,88px);width:30px;height:30px;border-radius:50%;border:1px solid var(--p-line);background:var(--p-bg);color:var(--p-muted);font-size:18px;line-height:1;cursor:pointer;opacity:.7;transition:opacity .2s,color .2s}
+.rclose:hover{opacity:1;color:var(--p-ink)}
+@media (max-width:640px){.panel.edged{padding-left:40px;padding-right:40px}.edge{width:34px}.edge small{display:none}.edge span{font-size:40px}.rclose{right:40px}}
+@media (prefers-reduced-motion:reduce){.edge,.edge span{transition:none}}
 
 /* ===== ARGUS phone walkthrough (pinned while scrolling) ===== */
 .ag{position:relative;height:calc(100vh + var(--n) * 75vh);background:var(--p-bg)}
@@ -1413,8 +1429,11 @@ html.intro-on,html.intro-on body{overflow:hidden}
     var R = ROUTES[route], st = R.steps[rstep];
     var links = st[3].map(function (l) { var o = lnk(l[1]); return '<a class="pill" href="' + esc(o.h) + '"' + (o.ext ? ' target="_blank" rel="noopener"' : '') + '>' + esc(l[0]) + ' &#8250;</a>'; }).join('');
     return '<div class="steps" role="tablist">' + R.steps.map(function (s, i) { return '<button type="button" role="tab" aria-selected="' + (i === rstep) + '" class="' + (i < rstep ? 'past' : '') + '" data-st="' + i + '"><i></i><span>' + esc(s[0]) + '</span></button>'; }).join('') + '</div>' +
-      '<div class="glass panel"><p class="kick">' + esc(R.n) + ' · step ' + (rstep + 1) + ' of ' + R.steps.length + '</p><h3>' + esc(st[0]) + '</h3><p>' + esc(st[1]) + '</p><ul>' + st[2].map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul><div class="pills">' + links + '</div></div>' +
-      '<div class="rnav"><button type="button" class="btn" id="rBack"' + (rstep === 0 ? ' disabled' : '') + '>Back</button><button type="button" class="btn ghost" id="rClose">Change path</button><button type="button" class="btn pri" id="rNext">' + (rstep === R.steps.length - 1 ? 'See everything below' : 'Next') + '</button></div>';
+      '<div class="glass panel edged">' +
+        '<button type="button" class="edge prev" id="rBack" aria-label="Back to the previous step"' + (rstep === 0 ? ' hidden' : '') + '><span aria-hidden="true">&#8249;</span><small>Back</small></button>' +
+        '<button type="button" class="edge next" id="rNext" aria-label="' + (rstep === R.steps.length - 1 ? 'Go to projects' : 'Next step') + '"><span aria-hidden="true">&#8250;</span><small>' + (rstep === R.steps.length - 1 ? 'Projects' : 'Next') + '</small></button>' +
+        '<button type="button" class="rclose" id="rClose" aria-label="Change path" title="Change path">&times;</button>' +
+        '<p class="kick">' + esc(R.n) + ' · step ' + (rstep + 1) + ' of ' + R.steps.length + '</p><h3>' + esc(st[0]) + '</h3><p>' + esc(st[1]) + '</p><ul>' + st[2].map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul><div class="pills">' + links + '</div></div>';
   }
   function projectsHtml() {
     return '<section class="sec" id="s-projects"><div class="in"><p class="kick">Projects</p><h2>What I have built and tested</h2><p class="sub">Each project opens at three depths: overview, engineering story and technical evidence.</p><div class="pj">' +
@@ -1580,7 +1599,7 @@ html.intro-on,html.intro-on body{overflow:hidden}
   ROUTES = {
     hire: { n: 'I’m hiring', s: 'Education, certifications, skills, experience, results', steps: [
       ['At a glance', 'The facts recruiters ask for first.', ['Purdue University, sophomore, graduating May 2029', 'B.S. Unmanned Aerial Systems + B.S. Robotics Engineering Technology (Autonomy and UXVs)', 'GPA 4.00 / 4.00, Dean’s List and Semester Honors', 'FAA Part 107 Remote Pilot (Nov 10, 2025) and Part 61 Private Pilot (Sep 25, 2026)', 'Languages: English and Mandarin, both fluent'], [['Résumé', RESUME], ['UAS logbook', LOGBOOK]]],
-      ['Technical skills', 'Tools I have used on real projects.', ['CAD: SolidWorks, Fusion 360, Onshape, 3D printing, laser-cut parts', 'Programming: C++, Python, MATLAB, Java, PROS, ROS 2, pymavlink', 'Robotics: FANUC and Yamaha robotic arms, PID control, odometry', 'UAS: DJI M210, M300 RTK, Mavic 2 Pro, Skydio 2/2+, fixed-wing VTOL, FPV', 'Sensors and data: DJI Terra, UGCS, Z30, H20T, L1, NTRIP/RTK mapping', 'Hardware: soldering, crimping, electrical integration, system testing'], [['All skills', 's-skills']]],
+      ['Technical skills', 'Tools I have used on real projects.', ['CAD and fabrication: SolidWorks, Fusion 360, Onshape, 3D printing, CNC machining, laser-cut parts', 'Programming: C++, Python, MATLAB, Java, PROS, ROS 2, pymavlink', 'Robotics: FANUC and Yamaha robotic arms, PID control, odometry', 'UAS: DJI M210, M300 RTK, Mavic 2 Pro, Skydio 2/2+, fixed-wing VTOL, FPV', 'Sensors and data: DJI Terra, UGCS, Z30, H20T, L1, NTRIP/RTK mapping', 'Hardware: soldering, crimping, electrical integration, system testing'], [['All skills', 's-skills']]],
       ['Experience', 'Roles and dates.', ['Purdue NSDS, team ARGUS (2025 to present): Autonomy and Computer Vision subteam', 'Purdue Vertical Flight Systems (Spring 2026, one semester): battery bay design for a VTOL aircraft', 'Purdue UAS Research (Spring 2026, one semester): GNSS/RTK and magnetic survey', 'VEX Robotics (2023 to present): mechanical design and autonomous programming', 'Royal Canadian Air Cadets (7 years): Squadron Commander'], [['ARGUS', 'case-argus'], ['VFS', 'case-vfs'], ['NTRIP', 'case-ntrip'], ['VEX', 'case-vex']]],
       ['Results', 'Measured outcomes.', ['ARGUS target detector: 98.2% precision and 91.1% recall on 600 labeled images', 'ARGUS flight tests in simulation: 3 of 3 passed, 0.04 to 0.05 m final position error', 'VFS battery bay: designed to ≤2 mm battery movement at 4G and ≤2 mL water ingress', 'VEX: top 1% global Skills ranking, Think Award at the 2025 World Championship'], [['Projects', 's-projects']]],
       ['Contact', 'Reach me directly.', ['Han897@purdue.edu', 'Simonhcx@gmail.com', '(360)-593-1222', 'linkedin.com/in/simonhan897', 'github.com/SimonHan897'], [['LinkedIn', LINKEDIN], ['Résumé', RESUME], ['GitHub', 'https://github.com/SimonHan897'], ['Contact section', 's-contact']]]
