@@ -1203,8 +1203,8 @@ html.intro-on,html.intro-on body{overflow:hidden}
 
   var cur = null, editing = false, dirty = false, canEdit = false, NS = { artifact: null, assets: null };
   var origStore = {}, ekCounter = 0;
-  var openSet = {};
-  try { openSet = JSON.parse(ls.get('nav-open') || '{}'); } catch (e) { openSet = {}; }
+  var openSet = {}; // sections start closed each visit; only the current page's path and what the visitor opens are expanded
+  try { ls.set('nav-open', '{}'); } catch (e) {}
 
   // ---------- model ----------
   function byId(id) { for (var i = 0; i < state.pages.length; i++) if (state.pages[i].id === id) return state.pages[i]; return null; }
@@ -2579,7 +2579,7 @@ html.intro-on,html.intro-on body{overflow:hidden}
       var dd = e.target.closest('[data-do]');
       if (dd) { var tb = document.getElementById(dd.getAttribute('data-do') === 'theme' ? 'themeBtn' : 'editBtn'); if (tb) tb.click(); return; }
       var tg = e.target.closest('[data-tg]');
-      if (tg) { var id = tg.getAttribute('data-tg'), li = tg.closest('li'); var open = li.getAttribute('data-open') !== '1'; openSet[id] = open; li.setAttribute('data-open', open ? 1 : 0); ls.set('nav-open', JSON.stringify(openSet)); return; }
+      if (tg) { var id = tg.getAttribute('data-tg'), li = tg.closest('li'); var open = li.getAttribute('data-open') !== '1'; openSet[id] = open; li.setAttribute('data-open', open ? 1 : 0); return; }
       var pg = e.target.closest('[data-pg]'); if (pg) { pageAction(pg.getAttribute('data-pg')); return; }
       var act = e.target.closest('[data-act]');
       if (act && act.closest('#edbar')) { var a = act.getAttribute('data-act'); if (a === 'save') save(); else if (a === 'done') leaveEdit(true); return; }
