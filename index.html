@@ -1203,8 +1203,10 @@ html.intro-on,html.intro-on body{overflow:hidden}
 
   var cur = null, editing = false, dirty = false, canEdit = false, NS = { artifact: null, assets: null };
   var origStore = {}, ekCounter = 0;
-  var openSet = {}; // sections start closed each visit; only the current page's path and what the visitor opens are expanded
-  try { ls.set('nav-open', '{}'); } catch (e) {}
+  // side panel: each visit starts with only the current section open; sections the visitor opens or visits stay open for the rest of the visit
+  var openSet = {};
+  try { ls.set('nav-open', '{}'); openSet = JSON.parse(sessionStorage.getItem('nav-open') || '{}'); } catch (e) { openSet = {}; }
+  function saveOpen() { try { sessionStorage.setItem('nav-open', JSON.stringify(openSet)); } catch (e) {} }
 
   // ---------- model ----------
   function byId(id) { for (var i = 0; i < state.pages.length; i++) if (state.pages[i].id === id) return state.pages[i]; return null; }
@@ -1218,7 +1220,8 @@ html.intro-on,html.intro-on body{overflow:hidden}
   function navNode(p, depth) {
     var ch = kids(p.id), open = openSet[p.id] === undefined ? false : openSet[p.id];
     var inPath = cur && (cur.id === p.id || pathTo(cur).some(function (x) { return x.id === p.id; }));
-    if (inPath && ch.length) open = true;
+    if (inPath && ch.length && openSet[p.id] !== false) { open = true; openSet[p.id] = true; saveOpen(); }
+    else if (inPath && ch.length && cur.id !== p.id) open = true;
     var li = '<li class="' + (depth === 0 ? 'top' : '') + '" data-id="' + esc(p.id) + '" data-open="' + (open ? 1 : 0) + '"><div class="row">' +
       '<a class="nl' + (cur && cur.id === p.id ? ' on' : '') + '" href="#' + esc(p.id) + '">' + esc(p.nav || p.title) + '</a>' +
       (ch.length ? '<button class="tg" type="button" aria-label="Expand ' + esc(p.nav || p.title) + '" data-tg="' + esc(p.id) + '"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4.5 6 7.5 9 4.5"/></svg></button>' : '') + '</div>';
@@ -2579,7 +2582,7 @@ html.intro-on,html.intro-on body{overflow:hidden}
       var dd = e.target.closest('[data-do]');
       if (dd) { var tb = document.getElementById(dd.getAttribute('data-do') === 'theme' ? 'themeBtn' : 'editBtn'); if (tb) tb.click(); return; }
       var tg = e.target.closest('[data-tg]');
-      if (tg) { var id = tg.getAttribute('data-tg'), li = tg.closest('li'); var open = li.getAttribute('data-open') !== '1'; openSet[id] = open; li.setAttribute('data-open', open ? 1 : 0); return; }
+      if (tg) { var id = tg.getAttribute('data-tg'), li = tg.closest('li'); var open = li.getAttribute('data-open') !== '1'; openSet[id] = open; saveOpen(); li.setAttribute('data-open', open ? 1 : 0); return; }
       var pg = e.target.closest('[data-pg]'); if (pg) { pageAction(pg.getAttribute('data-pg')); return; }
       var act = e.target.closest('[data-act]');
       if (act && act.closest('#edbar')) { var a = act.getAttribute('data-act'); if (a === 'save') save(); else if (a === 'done') leaveEdit(true); return; }
