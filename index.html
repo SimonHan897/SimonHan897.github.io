@@ -1265,6 +1265,8 @@ html.intro-on,html.intro-on body{overflow:hidden}
   }
   function pdfBox(el) {
     var url = el.getAttribute('data-src'), name = el.getAttribute('data-name') || 'Document';
+    // the résumé is a link card like the logbook: it opens the current résumé in a new tab (no inline viewer)
+    if (/Resume[-\s]*US\.pdf/i.test(url + ' ' + name) && typeof RESUME !== 'undefined' && RESUME) return register(el, card('web', 'Résumé (Google Doc)', RESUME, '', 'Link'));
     var box = document.createElement('div'); box.className = 'pdfbox';
     box.innerHTML = '<div class="hd"><b>' + esc(name) + '</b><span><button class="btn" type="button" data-act="view">View inline</button> ' + (/Resume-US\.pdf/.test(url) ? '<a class="btn" href="' + esc(url) + '" download>Download PDF</a> <a class="btn rbtn" href="' + esc(RESUME) + '" target="_blank" rel="noopener">Open résumé ↗</a>' : '<a class="btn" href="' + esc(url) + '" target="_blank" rel="noopener">Open / download ↗</a>') + '</span></div><div class="body"></div>';
     var shown = false;
