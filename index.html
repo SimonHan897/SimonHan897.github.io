@@ -33,7 +33,7 @@ nav.side{position:sticky;top:env(safe-area-inset-top,0px);height:100vh;overflow-
 .tree .row{display:flex;align-items:center;gap:2px}
 .tree a.nl{flex:1;display:block;padding:5px 0;color:var(--muted);text-decoration:none;font-size:.88rem;line-height:1.4}
 .tree a.nl:hover{color:var(--ink)}
-.tree a.nl.on{color:var(--ink);font-weight:600}
+.tree a.nl.on{color:var(--ink);font-weight:600}.tree a.nl.path{color:var(--p-navy,var(--ink));font-weight:600}
 .tree li.top{margin-top:6px}
 .tree li.top>.row>a.nl{font:500 .95rem/1.4 var(--body);color:var(--ink);padding:7px 0}
 .tree li.top>.row>a.nl.on{font-weight:600;box-shadow:inset 2px 0 0 var(--ink);padding-left:10px;margin-left:-12px}
@@ -1230,7 +1230,7 @@ html.intro-on,html.intro-on body{overflow:hidden}
       else if (inPath && ch.length && cur.id !== p.id) open = true;
     }
     var li = '<li class="' + (depth === 0 ? 'top' : '') + '" data-id="' + esc(p.id) + '" data-open="' + (open ? 1 : 0) + '"><div class="row">' +
-      '<a class="nl' + (cur && cur.id === p.id ? ' on' : '') + '" href="#' + esc(p.id) + '">' + esc(p.nav || p.title) + '</a>' +
+      '<a class="nl' + (cur && cur.id === p.id ? ' on' : (inPath ? ' path' : '')) + '" href="#' + esc(p.id) + '">' + esc(p.nav || p.title) + '</a>' +
       (ch.length ? '<button class="tg" type="button" aria-label="Expand ' + esc(p.nav || p.title) + '" data-tg="' + esc(p.id) + '"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4.5 6 7.5 9 4.5"/></svg></button>' : '') + '</div>';
     if (ch.length) li += '<ul>' + ch.map(function (c) { return navNode(c, depth + 1); }).join('') + '</ul>';
     return li + '</li>';
@@ -1248,10 +1248,24 @@ html.intro-on,html.intro-on body{overflow:hidden}
       return;
     }
     // the full tree, every section can be expanded and collapsed (the section you are in opens itself)
-    var cid = cur ? cur.id : null; if (cid !== subCur) { subCur = cid; subOpen = {}; }
+    var cid = cur ? cur.id : null, moved = cid !== subCur; if (moved) { subCur = cid; subOpen = {}; }
     host.innerHTML = '<ul class="tree">' + kids('').map(function (p) { return navNode(p, 0); }).join('') + '</ul>';
+    if (moved) { var rm = navFromPanel ? 'nearest' : 'center'; navReveal(rm); setTimeout(function () { navReveal(rm); }, 260); } navFromPanel = false;
     setTimeout(navMore, 50);
   }
+  // keep the visitor oriented: whenever the page changes, the side panel scrolls to show where they are.
+  // Arriving from a link or a new tab centres the current page; clicking in the panel only nudges it into view so the list doesn't jump.
+  var navFromPanel = false;
+  function navReveal(mode, el) {
+    var n = document.getElementById('nav'); el = el || (n && n.querySelector('#navtree a.nl.on')); if (!n || !el) return;
+    var nr = n.getBoundingClientRect(), r = el.getBoundingClientRect(), pad = 48, d = 0;
+    if (mode === 'center') d = (r.top + r.height / 2) - (nr.top + nr.height / 2);
+    else if (r.bottom > nr.bottom - pad) d = r.bottom - nr.bottom + pad;
+    else if (r.top < nr.top + pad) d = r.top - nr.top - pad;
+    if (mode === 'center' && r.top >= nr.top + pad && r.bottom <= nr.bottom - pad) d = 0;
+    if (d) n.scrollTo({ top: n.scrollTop + d, behavior: mode === 'center' ? 'auto' : 'smooth' });
+  }
+  document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#navtree a.nl')) navFromPanel = true; }, true);
   // faded arrow at the bottom of the side panel while more items sit below
   function navMore() { var n = document.getElementById('nav'); if (n) n.classList.toggle('more', n.scrollHeight - n.scrollTop - n.clientHeight > 12); }
   document.addEventListener('scroll', function (e) { if (e.target && e.target.id === 'nav') navMore(); }, true);
@@ -2596,7 +2610,7 @@ html.intro-on,html.intro-on body{overflow:hidden}
       var dd = e.target.closest('[data-do]');
       if (dd) { var tb = document.getElementById(dd.getAttribute('data-do') === 'theme' ? 'themeBtn' : 'editBtn'); if (tb) tb.click(); return; }
       var tg = e.target.closest('[data-tg]');
-      if (tg) { var id = tg.getAttribute('data-tg'), li = tg.closest('li'); var open = li.getAttribute('data-open') !== '1'; if (li.classList.contains('top')) { openSet[id] = open; saveOpen(); } else subOpen[id] = open; li.setAttribute('data-open', open ? 1 : 0); return; }
+      if (tg) { var id = tg.getAttribute('data-tg'), li = tg.closest('li'); var open = li.getAttribute('data-open') !== '1'; if (li.classList.contains('top')) { openSet[id] = open; saveOpen(); } else subOpen[id] = open; li.setAttribute('data-open', open ? 1 : 0); if (open) setTimeout(function () { var u = li.querySelector('ul'); if (u) navReveal('nearest', u.lastElementChild && u.getBoundingClientRect().height > (document.getElementById('nav') || {}).clientHeight * 0.6 ? u.firstElementChild : u.lastElementChild); }, 230); return; }
       var pg = e.target.closest('[data-pg]'); if (pg) { pageAction(pg.getAttribute('data-pg')); return; }
       var act = e.target.closest('[data-act]');
       if (act && act.closest('#edbar')) { var a = act.getAttribute('data-act'); if (a === 'save') save(); else if (a === 'done') leaveEdit(true); return; }
@@ -2614,7 +2628,7 @@ html.intro-on,html.intro-on body{overflow:hidden}
         else if (c === 'row+') tableOp('row'); else if (c === 'col+') tableOp('col'); else if (c === 'row-') tableOp('delrow'); else if (c === 'col-') tableOp('delcol');
         return;
       }
-      if (e.target.id === 'menuBtn') { var o = document.body.classList.toggle('navopen'); e.target.setAttribute('aria-expanded', String(o)); }
+      if (e.target.id === 'menuBtn') { var o = document.body.classList.toggle('navopen'); e.target.setAttribute('aria-expanded', String(o)); if (o) setTimeout(function () { navReveal('center'); }, 280); }
       if (e.target.id === 'scrim') document.body.classList.remove('navopen');
       if (e.target.id === 'themeBtn') { var r = document.documentElement, dark = r.dataset.theme ? r.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; r.dataset.theme = dark ? 'light' : 'dark'; ls.set('theme', r.dataset.theme); }
       if (e.target.id === 'editBtn') enterEdit();
