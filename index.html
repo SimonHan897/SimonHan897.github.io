@@ -719,7 +719,7 @@ body.ix-open,body.cs-open{overflow:hidden}.ix{padding-top:14px;background:color-
 .sk-leg i,.sk i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;border:2px solid var(--p-navy);vertical-align:0}
 .sk-leg i.d,.sk.d i{background:var(--p-navy)}.sk-leg i.l,.sk.l i{background:transparent}
 .sk-used{padding:16px 20px;margin:0 0 26px;font-size:15.5px;min-height:56px}.sk-used a{color:var(--p-navy)}
-.sk-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:26px 30px}
+.sk-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:26px 30px}/* compact skills: category cards in columns, skills as wrapping chips */.sk-grid{display:block;columns:3 300px;column-gap:20px}.sk-grid .sk-g{break-inside:avoid;margin:0 0 20px;padding:16px 18px 18px;border:1px solid var(--p-line);border-radius:14px;background:var(--p-bg)}.sk-grid .sk-g h3{margin:0 0 12px;padding:0;border:0;font-size:15px}.sk-grid .sk-g ul{display:flex;flex-wrap:wrap;gap:8px}.sk-grid .sk{display:inline-block;width:auto;text-align:left;margin:0;padding:6px 12px;font-size:14px;line-height:1.3;border:1px solid var(--p-line);border-radius:999px;background:transparent}.sk-grid .sk i{width:8px;height:8px;margin:0 7px 0 0;vertical-align:1px}.sk-grid .sk:hover{border-color:var(--p-navy)}.sk-grid .sk.sel{box-shadow:none;border-color:var(--p-navy);background:var(--p-navy);color:#fff}.sk-grid .sk.sel i{border-color:#fff}.sk-grid .sk.sel.d i{background:#fff}
 .sk-g h3{margin:0 0 8px;padding-bottom:8px;border-bottom:1px solid var(--p-ink);font-size:16px;font-family:var(--body);font-weight:600;letter-spacing:0}
 .sk-g ul{list-style:none;margin:0;padding:0}
 .sk{display:block;width:100%;text-align:left;font:inherit;font-size:15px;padding:7px 6px;border:0;border-bottom:1px solid var(--p-line);background:transparent;color:var(--p-ink);cursor:pointer;border-radius:8px}
@@ -1981,7 +1981,7 @@ html.intro-on,html.intro-on body{overflow:hidden}
       $$('.sk').forEach(function (x) { x.classList.remove('sel'); });
       if (was) { $('#skused').textContent = 'Select a skill.'; return; }
       b.classList.add('sel');
-      $('#skused').innerHTML = '<b>' + esc(name) + '</b>' + (m ? (b.classList.contains('l') ? ': learning, applied in ' : ': used in ') + m.map(function (c) { return '<a href="#case-' + c + '">' + esc(STORY.cases[c].name) + '</a>'; }).join(', ') : '');
+      $('#skused').innerHTML = '<b>' + esc(name) + '</b>' + (m ? (b.classList.contains('l') ? ': learning, applied in ' : ': used in ') + m.map(function (c) { return STORY.cases[c] ? '<a href="#case-' + c + '">' + esc(STORY.cases[c].name) + '</a>' : '<a href="#' + c + '">' + esc(pgTitle(c).split(/\s*[:·]\s*/)[0]) + '</a>'; }).join(', ') : '');
     }); });
     // library
     libRender(); $('#lq').addEventListener('input', libRender);
