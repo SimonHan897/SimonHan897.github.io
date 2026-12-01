@@ -703,7 +703,7 @@ body.ix-open,body.cs-open{overflow:hidden}.ix{padding-top:14px;background:color-
 /* coursework + library */
 .cw{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,50px);padding:28px;margin-bottom:16px}
 .cw h3{margin:0 0 8px;font-size:clamp(22px,2.3vw,28px);line-height:1.15}.cw p{margin:0 0 10px;color:var(--p-muted)}
-.cw-l{list-style:none;margin:0;padding:0;columns:2;column-gap:24px}.cw-l li{break-inside:avoid;border-bottom:1px solid var(--p-line)}
+.cw:not(.open) .cw-l li:nth-child(n+7){display:none}.cw-more{margin-top:10px}.cw-l{list-style:none;margin:0;padding:0;columns:2;column-gap:24px}.cw-l li{break-inside:avoid;border-bottom:1px solid var(--p-line)}
 .cw-l a{display:block;padding:8px 2px;font-size:14.5px;color:var(--p-ink);text-decoration:none}.cw-l a:hover{color:var(--p-navy)}
 .lib-bar{display:flex;flex-direction:column;gap:12px;margin:44px 0 22px}
 #lq{font:inherit;font-size:17px;padding:13px 18px;border-radius:999px;border:1px solid var(--p-line);background:var(--p-bg);color:var(--p-ink);width:100%;max-width:560px}
@@ -775,7 +775,7 @@ body.ix-open,body.cs-open{overflow:hidden}.ix{padding-top:14px;background:color-
 .lib-g h3 em{font-style:normal;font-size:11.5px;font-weight:600;letter-spacing:0;min-width:24px;height:22px;padding:0 8px;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;color:#fff;background:var(--p-navy)}
 .lib-g{padding:18px 18px 8px;border-radius:20px;background:var(--p-glass);border:1px solid var(--p-glass-b);box-shadow:var(--p-glass-s)}
 .lib-res{align-items:start}
-.lib-sec{margin:40px 0 16px;font-size:clamp(22px,2.4vw,28px);letter-spacing:-.025em}#libproj .lib-sec{margin-top:8px}.cw-more{margin:8px 0 0;color:var(--p-muted)}
+.lib-sec{margin:40px 0 16px;font-size:clamp(22px,2.4vw,28px);letter-spacing:-.025em}#cwblock>.lib-sec{margin-top:8px}.cw-more{margin:8px 0 0;color:var(--p-muted)}
 .edu{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:20px 32px;align-items:center;padding:24px 28px;margin:6px 0 8px}.edu .lib-sec{margin:0 0 6px}.edu p{margin:0 0 4px;color:var(--p-muted)}.edu p b{color:var(--p-ink)}.edu ul{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:15px}.edu ul b{font-size:22px;font-family:var(--display);color:var(--p-navy);margin-right:4px}@media (max-width:860px){.edu{grid-template-columns:1fr}}
 /* quick links (top) + matching contact buttons: clean liquid glass, gentle hover */
 .ql{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px;max-width:660px}
@@ -1794,6 +1794,7 @@ html.intro-on,html.intro-on body{overflow:hidden}
         it('#trade', 'Onboard computer trade study', 'Weighted decision matrix with sensitivity analysis'),
         it('#pd6', 'Payload mechanism', 'Printed four-hook latch, 10-cycle bench test'),
         it('#vfs', 'VTOL battery bay (VFS)', 'Battery bay design for a ~300 kg VTOL aircraft')], 'ix-top') +
+      col('Coursework', STORY.courses.slice(0, 3).map(function (c) { return it('#' + c.id, c.t.split(':')[0], c.t.split(':').slice(1).join(':').trim()); }).concat([it('#coursework', 'All courses and labs', 'Every lab report, by course')])) +
       col('Projects', [
         it('#argus', 'ARGUS Project', 'Purdue VIP team, autonomy and computer vision'),
         it('#vip', 'VIP work (NSDS)', 'Every PD item, report and review in one list'),
@@ -1801,7 +1802,6 @@ html.intro-on,html.intro-on body{overflow:hidden}
         it('#vex', 'VEX Robotics', 'High school and VEX U, World Championship awards'),
         it('#believer', 'Believer UAS build', 'Airframe build, waiver and assembly records'),
         it('#ntrip', 'NTRIP / RTK', 'Indiana InCORS corrections for centimeter GPS')]) +
-      col('Coursework', STORY.courses.slice(0, 3).map(function (c) { return it('#' + c.id, c.t.split(':')[0], c.t.split(':').slice(1).join(':').trim()); }).concat([it('#coursework', 'All courses and labs', 'Every lab report, by course')])) +
       col('About me', [it('#about', 'About me', ''), it('#education', 'Education and skills', ''), it('#s-timeline', 'Timeline', ''), it(RESUME, 'Résumé', '', 1), it(LINKEDIN, 'LinkedIn', '', 1), it(STORY.contact.gh, 'GitHub', '', 1), it(LOGBOOK, 'UAS logbook', '', 1)]) +
       '</div></div>';
   }
@@ -1857,19 +1857,19 @@ html.intro-on,html.intro-on body{overflow:hidden}
       '<ol class="lg-ev" id="lgev">' + ev + '</ol></div>' +
       '<div class="lg-low"><div class="glass lg-card" id="lgcard" aria-live="polite"></div><p class="lg-par" id="lgpar"></p></div></div></section>';
   }
-  // library: projects first (in Simon's order), courses at the bottom
+  // library: coursework first (top 3 courses), then projects (in Simon's order)
   var PGROUPS = [['ARGUS Project', ['argus', 'vip', 'pm', 'trade', 'cv', 'pd6', 'pd4', 'pd3', 'pd2', 'ros', 'linux', 'solidworks', 'flow', 'stress']], ['VEX Robotics', ['vex', 'vexhs', 'vexu', 'vexgal']], ['VFS Battery Bay', ['vfs']], ['Believer Project', ['believer', 'g_mq', 'g_wire', 'g_asm', 'g_alt', 'g_res']], ['NTRIP Setup', ['ntrip']]];
   function courseworkHtml() {
     // home shows only the top 3 courses (STORY.courses is ranked by importance and relevance); the rest stay on the Coursework page
     var cw = STORY.courses.slice(0, 3).map(function (c) {
-      return '<div class="glass cw"><div><h3>' + esc(c.t) + '</h3><p>' + esc(c.d) + '</p><a class="more" href="#' + c.id + '">Open course &#8250;</a></div><ul class="cw-l">' + c.labs.map(function (id) { return '<li><a href="#' + id + '">' + esc(pgTitle(id).replace(/^Lab (\d+)\s*[·\-:]?\s*/i, 'Lab $1 · ')) + '</a></li>'; }).join('') + '</ul></div>';
+      return '<div class="glass cw"><div><h3>' + esc(c.t) + '</h3><p>' + esc(c.d) + '</p><a class="more" href="#' + c.id + '">Open course &#8250;</a></div><div class="cw-r"><ul class="cw-l">' + c.labs.map(function (id) { return '<li><a href="#' + id + '">' + esc(pgTitle(id).replace(/^Lab (\d+)\s*[·\-:]?\s*/i, 'Lab $1 · ').replace(/^(?:Mini[- ])?Project (\d+)\s*[·\-:]?\s*/i, 'Course project $1 · ')) + '</a></li>'; }).join('') + '</ul>' + (c.labs.length > 6 ? '<button type="button" class="lib-more cw-more">Show all ' + c.labs.length + '</button>' : '') + '</div></div>';
     }).join('');
     return '<section class="sec" id="s-coursework"><div class="in"><p class="kick">Library</p><h2>Learn. Apply. Practice.</h2><p class="sub">What I studied, where I applied it, and the hands-on labs behind it. Search to find any report.</p>' +
       '<div class="glass edu"><div><h3 class="lib-sec">Education</h3><p><b>Purdue University</b>, expected May 2029</p><p>B.S. Unmanned Aerial Systems + B.S. Robotics Engineering Technology (Autonomy and UXVs)</p></div><ul><li><b>4.00</b> GPA</li><li>Dean’s List and Semester Honors</li><li>FAA Part 107 · Part 61 Private Pilot</li></ul><a class="pill" href="#education">Education and skills &#8250;</a></div>' +
-      '<div class="lib-bar"><input id="lq" type="search" placeholder="Search labs, reports, tools…" aria-label="Search the library"><div class="lib-f" id="lf"><button type="button" class="on" data-d="all">All</button><button type="button" data-d="proj">Projects</button><button type="button" data-d="course">Coursework</button></div></div>' +
+      '<div class="lib-bar"><input id="lq" type="search" placeholder="Search labs, reports, tools…" aria-label="Search the library"><div class="lib-f" id="lf"><button type="button" class="on" data-d="all">All</button><button type="button" data-d="course">Coursework</button><button type="button" data-d="proj">Projects</button></div></div>' +
       '<div id="lres" class="lib-res" hidden></div>' +
-      '<div id="libproj"><h3 class="lib-sec">Projects</h3><div id="libgroups" class="lib-res"></div></div>' +
-      '<div id="cwblock"><h3 class="lib-sec">Coursework</h3>' + cw + '<p style="margin-top:14px"><a class="more" href="#coursework">All courses and labs &#8250;</a></p></div></div></section>';
+      '<div id="cwblock"><h3 class="lib-sec">Coursework</h3>' + cw + '<p style="margin-top:14px"><a class="more" href="#coursework">All courses and labs &#8250;</a></p></div>' +
+      '<div id="libproj"><h3 class="lib-sec">Projects</h3><div id="libgroups" class="lib-res"></div></div></div></section>';
   }
   function skillsHtml() {
     return '<section class="sec alt" id="s-skills"><div class="in"><p class="kick">Skills</p><h2>Skills, tied to the work that used them</h2><p class="sub">Select a skill to see which project used it.</p>' +
@@ -1985,7 +1985,8 @@ html.intro-on,html.intro-on body{overflow:hidden}
     }); });
     // library
     libRender(); $('#lq').addEventListener('input', libRender);
-    $('#libgroups').addEventListener('click', function (e) { var b = e.target.closest('.lib-more'); if (!b) return; var g = b.closest('.lib-g'), o = g.classList.toggle('open'); b.textContent = o ? 'Show less' : 'Show all ' + g.querySelectorAll('.lib-l li').length; });
+    var cwb = $('#cwblock'); if (cwb) cwb.addEventListener('click', function (e) { var b = e.target.closest('.cw-more'); if (!b) return; var g = b.closest('.cw'), o = g.classList.toggle('open'); b.textContent = o ? 'Show less' : 'Show all ' + g.querySelectorAll('.cw-l li').length; });
+      $('#libgroups').addEventListener('click', function (e) { var b = e.target.closest('.lib-more'); if (!b) return; var g = b.closest('.lib-g'), o = g.classList.toggle('open'); b.textContent = o ? 'Show less' : 'Show all ' + g.querySelectorAll('.lib-l li').length; });
     $$('#lf button').forEach(function (b) { b.addEventListener('click', function () { $$('#lf button').forEach(function (x) { x.classList.remove('on'); }); b.classList.add('on'); libRender(); }); });
     if (!reduce) $('#story').classList.add('anim');
   }
