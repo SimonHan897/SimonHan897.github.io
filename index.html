@@ -1217,11 +1217,18 @@ html.intro-on,html.intro-on body{overflow:hidden}
   function textOf(html) { var d = document.createElement('div'); d.innerHTML = html; return (d.textContent || '').replace(/\s+/g, ' '); }
 
   // ---------- nav ----------
+  // main sections (depth 0) stay open once opened; subsections (a course, a project) open only while you are inside them or just opened them, and close again when you move to another page
+  var subOpen = {}, subCur = null;
   function navNode(p, depth) {
-    var ch = kids(p.id), open = openSet[p.id] === undefined ? false : openSet[p.id];
+    var ch = kids(p.id), open;
     var inPath = cur && (cur.id === p.id || pathTo(cur).some(function (x) { return x.id === p.id; }));
-    if (inPath && ch.length && openSet[p.id] !== false) { open = true; openSet[p.id] = true; saveOpen(); }
-    else if (inPath && ch.length && cur.id !== p.id) open = true;
+    if (depth > 0) {
+      open = subOpen[p.id] !== undefined ? subOpen[p.id] : !!(inPath && ch.length);
+    } else {
+      open = openSet[p.id] === undefined ? false : openSet[p.id];
+      if (inPath && ch.length && openSet[p.id] !== false) { open = true; openSet[p.id] = true; saveOpen(); }
+      else if (inPath && ch.length && cur.id !== p.id) open = true;
+    }
     var li = '<li class="' + (depth === 0 ? 'top' : '') + '" data-id="' + esc(p.id) + '" data-open="' + (open ? 1 : 0) + '"><div class="row">' +
       '<a class="nl' + (cur && cur.id === p.id ? ' on' : '') + '" href="#' + esc(p.id) + '">' + esc(p.nav || p.title) + '</a>' +
       (ch.length ? '<button class="tg" type="button" aria-label="Expand ' + esc(p.nav || p.title) + '" data-tg="' + esc(p.id) + '"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4.5 6 7.5 9 4.5"/></svg></button>' : '') + '</div>';
@@ -1241,6 +1248,7 @@ html.intro-on,html.intro-on body{overflow:hidden}
       return;
     }
     // the full tree, every section can be expanded and collapsed (the section you are in opens itself)
+    var cid = cur ? cur.id : null; if (cid !== subCur) { subCur = cid; subOpen = {}; }
     host.innerHTML = '<ul class="tree">' + kids('').map(function (p) { return navNode(p, 0); }).join('') + '</ul>';
     setTimeout(navMore, 50);
   }
@@ -2588,7 +2596,7 @@ html.intro-on,html.intro-on body{overflow:hidden}
       var dd = e.target.closest('[data-do]');
       if (dd) { var tb = document.getElementById(dd.getAttribute('data-do') === 'theme' ? 'themeBtn' : 'editBtn'); if (tb) tb.click(); return; }
       var tg = e.target.closest('[data-tg]');
-      if (tg) { var id = tg.getAttribute('data-tg'), li = tg.closest('li'); var open = li.getAttribute('data-open') !== '1'; openSet[id] = open; saveOpen(); li.setAttribute('data-open', open ? 1 : 0); return; }
+      if (tg) { var id = tg.getAttribute('data-tg'), li = tg.closest('li'); var open = li.getAttribute('data-open') !== '1'; if (li.classList.contains('top')) { openSet[id] = open; saveOpen(); } else subOpen[id] = open; li.setAttribute('data-open', open ? 1 : 0); return; }
       var pg = e.target.closest('[data-pg]'); if (pg) { pageAction(pg.getAttribute('data-pg')); return; }
       var act = e.target.closest('[data-act]');
       if (act && act.closest('#edbar')) { var a = act.getAttribute('data-act'); if (a === 'save') save(); else if (a === 'done') leaveEdit(true); return; }
