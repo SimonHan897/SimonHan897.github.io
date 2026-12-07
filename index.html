@@ -2365,8 +2365,8 @@ html.intro-on,html.intro-on body{overflow:hidden}
     // start only once the page has actually painted (fonts ready, two frames drawn), so a slow load can't eat the animation
     var started = false, start = function () { if (started) return; started = true; requestAnimationFrame(function () { requestAnimationFrame(function () { ov.classList.add('go'); setTimeout(finish, 1400); }); }); };
     var ready = function () { (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(start, start); };
-    if (document.readyState === 'complete') ready(); else window.addEventListener('load', ready);
-    setTimeout(start, 4000);
+    if (document.readyState !== 'loading') ready(); else document.addEventListener('DOMContentLoaded', ready);
+    setTimeout(start, 2500);
   })();
 
   // copy a direct link to the current page (works for every page: simonhan897.github.io/#<page id>)
